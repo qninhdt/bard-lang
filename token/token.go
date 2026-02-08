@@ -15,6 +15,7 @@ const (
 	// Identifiers + literals
 	IDENT = "IDENT" // add, foobar, x, y, ...
 	INT   = "INT"   // 1343456
+	VERSE = "VERSE"
 
 	// Determiners
 	LPAREN    = "("
@@ -23,6 +24,8 @@ const (
 	RBRACE    = "}"
 	COMMA     = ","
 	SEMICOLON = ";"
+	LBRACKET  = "["
+	RBRACKET  = "]"
 
 	// Operators
 	ASSIGN   = "="
@@ -38,24 +41,24 @@ const (
 
 	// Keywords
 	TALE   = "TALE"
-	MOTIF  = "MOTIF"
-	RETURN = "RETURN"
-	IF     = "IF"
-	ELSE   = "ELSE"
+	MEEP   = "MEEP"
+	PORTAL = "PORTAL"
+	FATED  = "FATED"
+	TWISTED = "TWISTED"
 	TRUE   = "TRUE"
 	FALSE  = "FALSE"
 )
 
 var keywords = map[string]TokenType{
-	"tale":   TALE,
-	"motif":  MOTIF,
-	"return": RETURN,
-	"if":     IF,
-	"else":   ELSE,
-	"true":   TRUE,
-	"false":  FALSE,
-	"eq":     EQ,
-	"not_eq": NOT_EQ,
+	"tale":    TALE,
+	"meep":    MEEP,
+	"portal":  PORTAL,
+	"fated":   FATED,
+	"twisted": TWISTED,
+	"true":    TRUE,
+	"false":   FALSE,
+	"eq":      EQ,
+	"not_eq":  NOT_EQ,
 }
 
 func New(tokenType TokenType, ch byte) Token {

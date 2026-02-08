@@ -18,6 +18,7 @@ const (
 	PRODUCT     // *
 	PREFIX      // -X or !X
 	CALL        // myFunction(X)
+	INDEX       // array[index]
 )
 
 var precedences = map[token.TokenType]int{
@@ -30,6 +31,7 @@ var precedences = map[token.TokenType]int{
 	token.SLASH:    PRODUCT,
 	token.ASTERISK: PRODUCT,
 	token.LPAREN:   CALL,
+	token.LBRACKET: INDEX,
 }
 
 type (
@@ -64,8 +66,10 @@ func New(l *lexer.Lexer) *Parser {
 	p.registerPrefixFn(token.PLUS, p.parsePrefixExpression)
 	p.registerPrefixFn(token.MINUS, p.parsePrefixExpression)
 	p.registerPrefixFn(token.LPAREN, p.parseGroupedExpression)
-	p.registerPrefixFn(token.IF, p.parseIfExpression)
+	p.registerPrefixFn(token.FATED, p.parseFatedExpression)
 	p.registerPrefixFn(token.TALE, p.parseTaleExpression)
+	p.registerPrefixFn(token.VERSE, p.parseVerseLiteral)
+	p.registerPrefixFn(token.LBRACKET, p.parseChimesLiteral)
 
 	p.infixParseFns = make(map[token.TokenType]infixParseFn)
 	p.registerInfixFn(token.PLUS, p.parseInfixExpression)
@@ -77,6 +81,7 @@ func New(l *lexer.Lexer) *Parser {
 	p.registerInfixFn(token.LT, p.parseInfixExpression)
 	p.registerInfixFn(token.GT, p.parseInfixExpression)
 	p.registerInfixFn(token.LPAREN, p.parseTaleCallExpression)
+	p.registerInfixFn(token.LBRACKET, p.parseIndexExpression)
 
 	// Read two tokens, so curToken and peekToken are both set
 	p.nextToken()
@@ -107,10 +112,10 @@ func (p *Parser) ParseProgram() *ast.Program {
 
 func (p *Parser) parseStatement() ast.Statement {
 	switch p.curToken.Type {
-	case token.MOTIF:
-		return p.parseMotifStatement()
-	case token.RETURN:
-		return p.parseReturnStatement()
+	case token.MEEP:
+		return p.parseMeepStatement()
+	case token.PORTAL:
+		return p.parsePortalStatement()
 	default:
 		return p.parseExpressionStatement()
 	}
@@ -133,8 +138,8 @@ func (p *Parser) parseBlockStatement() *ast.BlockStatement {
 	return block
 }
 
-func (p *Parser) parseMotifStatement() *ast.MotifStatement {
-	stmt := &ast.MotifStatement{Token: p.curToken}
+func (p *Parser) parseMeepStatement() *ast.MeepStatement {
+	stmt := &ast.MeepStatement{Token: p.curToken}
 	if !p.expectPeek(token.IDENT) {
 		return nil
 	}
@@ -150,10 +155,10 @@ func (p *Parser) parseMotifStatement() *ast.MotifStatement {
 	return stmt
 }
 
-func (p *Parser) parseReturnStatement() *ast.ReturnStatement {
-	stmt := &ast.ReturnStatement{Token: p.curToken}
+func (p *Parser) parsePortalStatement() *ast.PortalStatement {
+	stmt := &ast.PortalStatement{Token: p.curToken}
 	p.nextToken()
-	stmt.ReturnValue = p.parseExpression(LOWEST)
+	stmt.PortalValue = p.parseExpression(LOWEST)
 	if p.peekTokenIs(token.SEMICOLON) {
 		p.nextToken()
 	}
@@ -201,10 +206,10 @@ func (p *Parser) parseExpression(precedence int) ast.Expression {
 	return leftExp
 }
 
-func (p *Parser) parseIfExpression() ast.Expression {
-	defer untrace(trace("parseIfExpression"))
+func (p *Parser) parseFatedExpression() ast.Expression {
+	defer untrace(trace("parseFatedExpression"))
 
-	expression := &ast.IfExpression{Token: p.curToken}
+	expression := &ast.FatedExpression{Token: p.curToken}
 
 	if !p.expectPeek(token.LPAREN) {
 		return nil
@@ -223,7 +228,7 @@ func (p *Parser) parseIfExpression() ast.Expression {
 
 	expression.Consequence = p.parseBlockStatement()
 
-	if p.peekTokenIs(token.ELSE) {
+	if p.peekTokenIs(token.TWISTED) {
 		p.nextToken()
 
 		if !p.expectPeek(token.LBRACE) {
@@ -287,32 +292,8 @@ func (p *Parser) parseTaleCallExpression(tale ast.Expression) ast.Expression {
 	defer untrace(trace("parseTaleCallExpression"))
 
 	exp := &ast.TaleCallExpression{Token: p.curToken, Tale: tale}
-	exp.Arguments = parseTaleCallArguments(p)
+	exp.Arguments = p.parseExpressionList(token.RPAREN)
 	return exp
-}
-
-func parseTaleCallArguments(p *Parser) []ast.Expression {
-	var args []ast.Expression
-
-	if p.peekTokenIs(token.RPAREN) {
-		p.nextToken()
-		return args
-	}
-
-	p.nextToken()
-	args = append(args, p.parseExpression(LOWEST))
-
-	for p.peekTokenIs(token.COMMA) {
-		p.nextToken()
-		p.nextToken()
-		args = append(args, p.parseExpression(LOWEST))
-	}
-
-	if !p.expectPeek(token.RPAREN) {
-		return nil
-	}
-
-	return args
 }
 
 func (p *Parser) parseIdentifier() ast.Expression {
@@ -340,6 +321,64 @@ func (p *Parser) parseBooleanLiteral() ast.Expression {
 		Token: p.curToken,
 		Value: p.curTokenIs(token.TRUE),
 	}
+}
+
+func (p *Parser) parseVerseLiteral() ast.Expression {
+	defer untrace(trace("parseVerseLiteral"))
+
+	return &ast.VerseLiteral{
+		Token: p.curToken,
+		Value: p.curToken.Literal,
+	}
+}
+
+func (p *Parser) parseChimesLiteral() ast.Expression {
+	defer untrace(trace("parseChimesLiteral"))
+
+	array := &ast.ChimesLiteral{Token: p.curToken}
+	array.Elements = p.parseExpressionList(token.RBRACKET)
+	return array
+}
+
+func (p *Parser) parseExpressionList(end token.TokenType) []ast.Expression {
+	defer untrace(trace("parseExpressionList"))
+
+	var list []ast.Expression
+
+	if p.peekTokenIs(end) {
+		p.nextToken()
+		return list
+	}
+
+	p.nextToken()
+	list = append(list, p.parseExpression(LOWEST))
+
+	for p.peekTokenIs(token.COMMA) {
+		p.nextToken()
+		p.nextToken()
+		list = append(list, p.parseExpression(LOWEST))
+	}
+
+	if !p.expectPeek(end) {
+		return nil
+	}
+
+	return list
+}
+
+func (p *Parser) parseIndexExpression(left ast.Expression) ast.Expression {
+	defer untrace(trace("parseIndexExpression"))
+
+	exp := &ast.IndexExpression{Token: p.curToken, Left: left}
+
+	p.nextToken()
+	exp.Index = p.parseExpression(LOWEST)
+
+	if !p.expectPeek(token.RBRACKET) {
+		return nil
+	}
+
+	return exp
 }
 
 func (p *Parser) parseGroupedExpression() ast.Expression {

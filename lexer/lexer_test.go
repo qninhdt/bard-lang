@@ -7,43 +7,46 @@ import (
 )
 
 func TestNextToken(t *testing.T) {
-	input := `motif six = 6;
-motif seven = 7;
+	input := `meep six = 6;
+meep seven = 7;
 
-motif add = tale(x, y) {
-	return x + y;
+meep add = tale(x, y) {
+	portal x + y;
 };
 
-motif result = add(six, seven);
+meep result = add(six, seven);
 +-*/<>
 
-if (5 < 10) {
-	return true;
-} else {
-	return false;
+fated (5 < 10) {
+	portal true;
+} twisted {
+	portal false;
 }
 
 10 == 10;
 10 != 9;
+"foobar"
+"foo bar"
+[1, "two", 3];
 `
 
 	tests := []struct {
 		expectedType    token.TokenType
 		expectedLiteral string
 	}{
-		{token.MOTIF, "motif"},
+		{token.MEEP, "meep"},
 		{token.IDENT, "six"},
 		{token.ASSIGN, "="},
 		{token.INT, "6"},
 		{token.SEMICOLON, ";"},
 
-		{token.MOTIF, "motif"},
+		{token.MEEP, "meep"},
 		{token.IDENT, "seven"},
 		{token.ASSIGN, "="},
 		{token.INT, "7"},
 		{token.SEMICOLON, ";"},
 
-		{token.MOTIF, "motif"},
+		{token.MEEP, "meep"},
 		{token.IDENT, "add"},
 		{token.ASSIGN, "="},
 		{token.TALE, "tale"},
@@ -54,7 +57,7 @@ if (5 < 10) {
 		{token.RPAREN, ")"},
 		{token.LBRACE, "{"},
 
-		{token.RETURN, "return"},
+		{token.PORTAL, "portal"},
 		{token.IDENT, "x"},
 		{token.PLUS, "+"},
 		{token.IDENT, "y"},
@@ -63,7 +66,7 @@ if (5 < 10) {
 		{token.RBRACE, "}"},
 		{token.SEMICOLON, ";"},
 
-		{token.MOTIF, "motif"},
+		{token.MEEP, "meep"},
 		{token.IDENT, "result"},
 		{token.ASSIGN, "="},
 		{token.IDENT, "add"},
@@ -81,7 +84,7 @@ if (5 < 10) {
 		{token.LT, "<"},
 		{token.GT, ">"},
 
-		{token.IF, "if"},
+		{token.FATED, "fated"},
 		{token.LPAREN, "("},
 		{token.INT, "5"},
 		{token.LT, "<"},
@@ -89,15 +92,15 @@ if (5 < 10) {
 		{token.RPAREN, ")"},
 		{token.LBRACE, "{"},
 
-		{token.RETURN, "return"},
+		{token.PORTAL, "portal"},
 		{token.TRUE, "true"},
 		{token.SEMICOLON, ";"},
 
 		{token.RBRACE, "}"},
-		{token.ELSE, "else"},
+		{token.TWISTED, "twisted"},
 		{token.LBRACE, "{"},
 
-		{token.RETURN, "return"},
+		{token.PORTAL, "portal"},
 		{token.FALSE, "false"},
 		{token.SEMICOLON, ";"},
 
@@ -111,6 +114,18 @@ if (5 < 10) {
 		{token.INT, "10"},
 		{token.NOT_EQ, "!="},
 		{token.INT, "9"},
+		{token.SEMICOLON, ";"},
+
+		{token.VERSE, "foobar"},
+		{token.VERSE, "foo bar"},
+
+		{token.LBRACKET, "["},
+		{token.INT, "1"},
+		{token.COMMA, ","},
+		{token.VERSE, "two"},
+		{token.COMMA, ","},
+		{token.INT, "3"},
+		{token.RBRACKET, "]"},
 		{token.SEMICOLON, ";"},
 
 		{token.EOF, ""},

@@ -56,16 +56,16 @@ func (bs *BlockStatement) String() string {
 	return out.String()
 }
 
-type MotifStatement struct {
+type MeepStatement struct {
 	Token token.Token
 	Name  *Identifier
 	Value Expression
 }
 
-func (ms *MotifStatement) statementNode()       {}
-func (ms *MotifStatement) TokenLiteral() string { return ms.Token.Literal }
+func (ms *MeepStatement) statementNode()       {}
+func (ms *MeepStatement) TokenLiteral() string { return ms.Token.Literal }
 
-func (ms *MotifStatement) String() string {
+func (ms *MeepStatement) String() string {
 	var out bytes.Buffer
 
 	out.WriteString(ms.TokenLiteral() + " ")
@@ -83,21 +83,21 @@ func (ms *MotifStatement) String() string {
 	return out.String()
 }
 
-type ReturnStatement struct {
+type PortalStatement struct {
 	Token       token.Token
-	ReturnValue Expression
+	PortalValue Expression
 }
 
-func (rs *ReturnStatement) statementNode()       {}
-func (rs *ReturnStatement) TokenLiteral() string { return rs.Token.Literal }
+func (rs *PortalStatement) statementNode()       {}
+func (rs *PortalStatement) TokenLiteral() string { return rs.Token.Literal }
 
-func (rs *ReturnStatement) String() string {
+func (rs *PortalStatement) String() string {
 	var out bytes.Buffer
 
 	out.WriteString(rs.TokenLiteral() + " ")
 
-	if rs.ReturnValue != nil {
-		out.WriteString(rs.ReturnValue.String())
+	if rs.PortalValue != nil {
+		out.WriteString(rs.PortalValue.String())
 	}
 
 	out.WriteString(";")
@@ -156,6 +156,18 @@ func (b *BooleanLiteral) String() string {
 	return b.Token.Literal
 }
 
+type VerseLiteral struct {
+	Token token.Token
+	Value string
+}
+
+func (sl *VerseLiteral) expressionNode()      {}
+func (sl *VerseLiteral) TokenLiteral() string { return sl.Token.Literal }
+
+func (sl *VerseLiteral) String() string {
+	return sl.Token.Literal
+}
+
 type PrefixExpression struct {
 	Token    token.Token // The prefix token, e.g. !
 	Operator string
@@ -194,17 +206,17 @@ func (ie *InfixExpression) String() string {
 	return out.String()
 }
 
-type IfExpression struct {
+type FatedExpression struct {
 	Token       token.Token // The 'if' token
 	Condition   Expression
 	Consequence *BlockStatement
 	Alternative *BlockStatement
 }
 
-func (ie *IfExpression) expressionNode()      {}
-func (ie *IfExpression) TokenLiteral() string { return ie.Token.Literal }
+func (ie *FatedExpression) expressionNode()      {}
+func (ie *FatedExpression) TokenLiteral() string { return ie.Token.Literal }
 
-func (ie *IfExpression) String() string {
+func (ie *FatedExpression) String() string {
 	var out bytes.Buffer
 
 	out.WriteString("if (")
@@ -267,6 +279,52 @@ func (tce *TaleCallExpression) String() string {
 		}
 	}
 	out.WriteString(")")
+
+	return out.String()
+}
+
+type ChimesLiteral struct {
+	Token    token.Token // the '[' token
+	Elements []Expression
+}
+
+func (al *ChimesLiteral) expressionNode()      {}
+func (al *ChimesLiteral) TokenLiteral() string { return al.Token.Literal }
+
+func (al *ChimesLiteral) String() string {
+	var out bytes.Buffer
+
+	out.WriteString("[")
+
+	for i, el := range al.Elements {
+		out.WriteString(el.String())
+		if i < len(al.Elements)-1 {
+			out.WriteString(", ")
+		}
+	}
+
+	out.WriteString("]")
+
+	return out.String()
+}
+
+type IndexExpression struct {
+	Token token.Token // the [ token
+	Left  Expression
+	Index Expression
+}
+
+func (ie *IndexExpression) expressionNode()      {}
+func (ie *IndexExpression) TokenLiteral() string { return ie.Token.Literal }
+
+func (ie *IndexExpression) String() string {
+	var out bytes.Buffer
+
+	out.WriteString("(")
+	out.WriteString(ie.Left.String())
+	out.WriteString("[")
+	out.WriteString(ie.Index.String())
+	out.WriteString("])")
 
 	return out.String()
 }

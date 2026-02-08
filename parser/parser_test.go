@@ -8,15 +8,15 @@ import (
 	"github.com/qninhdt/bard-lang/lexer"
 )
 
-func TestMotifStatements(t *testing.T) {
+func TestMeepStatements(t *testing.T) {
 	tests := []struct {
 		input              string
 		expectedIdentifier string
 		expectedValue      interface{}
 	}{
-		{"motif x = 5;", "x", 5},
-		{"motif y = true;", "y", true},
-		{"motif foobar = y;", "foobar", "y"},
+		{"meep x = 5;", "x", 5},
+		{"meep y = true;", "y", true},
+		{"meep foobar = y;", "foobar", "y"},
 	}
 	for _, tt := range tests {
 		l := lexer.New(tt.input)
@@ -28,21 +28,21 @@ func TestMotifStatements(t *testing.T) {
 				len(program.Statements))
 		}
 		stmt := program.Statements[0]
-		if !testMotifStatement(t, stmt, tt.expectedIdentifier) {
+		if !testMeepStatement(t, stmt, tt.expectedIdentifier) {
 			return
 		}
-		val := stmt.(*ast.MotifStatement).Value
+		val := stmt.(*ast.MeepStatement).Value
 		if !testLiteralExpression(t, val, tt.expectedValue) {
 			return
 		}
 	}
 }
 
-func TestReturnStatements(t *testing.T) {
+func TestPortalStatements(t *testing.T) {
 	input := `
-return 5;
-return 10;
-return 993322;
+portal 5;
+portal 10;
+portal 993322;
 `
 	l := lexer.New(input)
 	p := New(l)
@@ -54,12 +54,12 @@ return 993322;
 			len(program.Statements))
 	}
 	for _, stmt := range program.Statements {
-		returnStmt, ok := stmt.(*ast.ReturnStatement)
+		returnStmt, ok := stmt.(*ast.PortalStatement)
 		if !ok {
-			t.Errorf("stmt not *ast.ReturnStatement. got=%T", stmt)
+			t.Errorf("stmt not *ast.PortalStatement. got=%T", stmt)
 			continue
 		}
-		if returnStmt.TokenLiteral() != "return" {
+		if returnStmt.TokenLiteral() != "portal" {
 			t.Errorf("returnStmt.TokenLiteral not 'return', got %q",
 				returnStmt.TokenLiteral())
 		}
@@ -331,8 +331,8 @@ func TestOperatorPrecedenceParsing(t *testing.T) {
 	}
 }
 
-func TestIfExpression(t *testing.T) {
-	input := `if (x < y) { x }`
+func TestFatedExpression(t *testing.T) {
+	input := `fated (x < y) { x }`
 	l := lexer.New(input)
 	p := New(l)
 	program := p.ParseProgram()
@@ -346,9 +346,9 @@ func TestIfExpression(t *testing.T) {
 		t.Fatalf("program.Statements[0] is not ast.ExpressionStatement. got=%T",
 			program.Statements[0])
 	}
-	exp, ok := stmt.Expression.(*ast.IfExpression)
+	exp, ok := stmt.Expression.(*ast.FatedExpression)
 	if !ok {
-		t.Fatalf("stmt.Expression is not ast.IfExpression. got=%T",
+		t.Fatalf("stmt.Expression is not ast.FatedExpression. got=%T",
 			stmt.Expression)
 	}
 	if !testInfixExpression(t, exp.Condition, "x", "<", "y") {
@@ -484,20 +484,74 @@ func TestTaleCallExpressionParsing(t *testing.T) {
 	testInfixExpression(t, exp.Arguments[2], 4, "+", 5)
 }
 
-func testMotifStatement(t *testing.T, s ast.Statement, name string) bool {
-	motifStmt, ok := s.(*ast.MotifStatement)
+func TestVerseLiteralExpression(t *testing.T) {
+	input := `"hello world";`
+	l := lexer.New(input)
+	p := New(l)
+	program := p.ParseProgram()
+	checkParserErrors(t, p)
+	stmt := program.Statements[0].(*ast.ExpressionStatement)
+	literal, ok := stmt.Expression.(*ast.VerseLiteral)
 	if !ok {
-		t.Errorf("s not *ast.MotifStatement. got=%T", s)
+		t.Fatalf("exp not *ast.VerseLiteral. got=%T", stmt.Expression)
+	}
+	if literal.Value != "hello world" {
+		t.Errorf("literal.Value not %q. got=%q", "hello world", literal.Value)
+	}
+}
+
+func TestParsingChimesLiterals(t *testing.T) {
+	input := "[1, 2 * 2, 3 + 3]"
+	l := lexer.New(input)
+	p := New(l)
+	program := p.ParseProgram()
+	checkParserErrors(t, p)
+	stmt, ok := program.Statements[0].(*ast.ExpressionStatement)
+	array, ok := stmt.Expression.(*ast.ChimesLiteral)
+	if !ok {
+		t.Fatalf("exp not ast.ChimesLiteral. got=%T", stmt.Expression)
+	}
+	if len(array.Elements) != 3 {
+		t.Fatalf("len(array.Elements) not 3. got=%d", len(array.Elements))
+	}
+	testIntegerLiteral(t, array.Elements[0], 1)
+	testInfixExpression(t, array.Elements[1], 2, "*", 2)
+	testInfixExpression(t, array.Elements[2], 3, "+", 3)
+}
+
+func TestParsingIndexExpressions(t *testing.T) {
+	input := "myArray[1 + 1]"
+	l := lexer.New(input)
+	p := New(l)
+	program := p.ParseProgram()
+	checkParserErrors(t, p)
+	stmt, ok := program.Statements[0].(*ast.ExpressionStatement)
+	indexExp, ok := stmt.Expression.(*ast.IndexExpression)
+	if !ok {
+		t.Fatalf("exp not *ast.IndexExpression. got=%T", stmt.Expression)
+	}
+	if !testIdentifier(t, indexExp.Left, "myArray") {
+		return
+	}
+	if !testInfixExpression(t, indexExp.Index, 1, "+", 1) {
+		return
+	}
+}
+
+func testMeepStatement(t *testing.T, s ast.Statement, name string) bool {
+	meepStmt, ok := s.(*ast.MeepStatement)
+	if !ok {
+		t.Errorf("s not *ast.MeepStatement. got=%T", s)
 		return false
 	}
-	if motifStmt.Name.Value != name {
-		t.Errorf("motifStmt.Name.Value not '%s'. got=%s",
-			name, motifStmt.Name.Value)
+	if meepStmt.Name.Value != name {
+		t.Errorf("meepStmt.Name.Value not '%s'. got=%s",
+			name, meepStmt.Name.Value)
 		return false
 	}
-	if motifStmt.TokenLiteral() != "motif" {
-		t.Errorf("motifStmt.TokenLiteral not 'motif'. got=%s",
-			motifStmt.TokenLiteral())
+	if meepStmt.TokenLiteral() != "meep" {
+		t.Errorf("meepStmt.TokenLiteral not 'motif'. got=%s",
+			meepStmt.TokenLiteral())
 		return false
 	}
 	return true

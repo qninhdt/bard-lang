@@ -116,13 +116,13 @@ func TestIfElseExpressions(t *testing.T) {
 		input    string
 		expected interface{}
 	}{
-		{"if (true) { 10 }", 10},
-		{"if (false) { 10 }", nil},
-		{"if (1) { 10 }", 10},
-		{"if (1 < 2) { 10 }", 10},
-		{"if (1 > 2) { 10 }", nil},
-		{"if (1 > 2) { 10 } else { 20 }", 20},
-		{"if (1 < 2) { 10 } else { 20 }", 10},
+		{"fated (true) { 10 }", 10},
+		{"fated (false) { 10 }", nil},
+		{"fated (1) { 10 }", 10},
+		{"fated (1 < 2) { 10 }", 10},
+		{"fated (1 > 2) { 10 }", nil},
+		{"fated (1 > 2) { 10 } twisted { 20 }", 20},
+		{"fated (1 < 2) { 10 } twisted { 20 }", 10},
 	}
 	for _, tt := range tests {
 		evaluated := testEval(tt.input)
@@ -142,22 +142,22 @@ func testNullObject(t *testing.T, obj object.Object) bool {
 	return true
 }
 
-func TestReturnStatements(t *testing.T) {
+func TestPortalStatements(t *testing.T) {
 	tests := []struct {
 		input    string
 		expected int64
 	}{
-		{"return 10;", 10},
-		{"return 10; 9;", 10},
-		{"return 2 * 5; 9;", 10},
-		{"9; return 2 * 5; 9;", 10},
+		{"portal 10;", 10},
+		{"portal 10; 9;", 10},
+		{"portal 2 * 5; 9;", 10},
+		{"9; portal 2 * 5; 9;", 10},
 		{
 			`
-if (10 > 1) {
-	if (10 > 1) {
-		return 10;
+fated (10 > 1) {
+	fated (10 > 1) {
+	portal 10;
 	}
-	return 1;
+	portal 1;
 }
 `,
 			10,
@@ -195,16 +195,16 @@ func TestErrorHandling(t *testing.T) {
 			"unknown operator: BOOLEAN + BOOLEAN",
 		},
 		{
-			"if (10 > 1) { true + false; }",
+			"fated (10 > 1) { true + false; }",
 			"unknown operator: BOOLEAN + BOOLEAN",
 		},
 		{
 			`
-if (10 > 1) {
-if (10 > 1) {
-return true + false;
+fated (10 > 1) {
+fated (10 > 1) {
+portal true + false;
 }
-return 1;
+portal 1;
 }
 `,
 			"unknown operator: BOOLEAN + BOOLEAN",
@@ -212,6 +212,10 @@ return 1;
 		{
 			"foobar",
 			"identifier not found: foobar",
+		},
+		{
+			`"Hello" - "World"`,
+			"unknown operator: VERSE - VERSE",
 		},
 	}
 	for _, tt := range tests {
@@ -234,10 +238,10 @@ func TestLetStatements(t *testing.T) {
 		input    string
 		expected int64
 	}{
-		{"motif a = 5; a;", 5},
-		{"motif a = 5 * 5; a;", 25},
-		{"motif a = 5; motif b = a; b;", 5},
-		{"motif a = 5; motif b = a; motif c = a + b + 5; c;", 15},
+		{"meep a = 5; a;", 5},
+		{"meep a = 5 * 5; a;", 25},
+		{"meep a = 5; meep b = a; b;", 5},
+		{"meep a = 5; meep b = a; meep c = a + b + 5; c;", 15},
 	}
 	for _, tt := range tests {
 		testIntegerObject(t, testEval(tt.input), tt.expected)
@@ -269,14 +273,182 @@ func TestFunctionApplication(t *testing.T) {
 		input    string
 		expected int64
 	}{
-		{"motif identity = tale(x) { x; }; identity(5);", 5},
-		{"motif identity = tale(x) { return x; }; identity(5);", 5},
-		{"motif double = tale(x) { x * 2; }; double(5);", 10},
-		{"motif add = tale(x, y) { x + y; }; add(5, 5);", 10},
-		{"motif add = tale(x, y) { x + y; }; add(5 + 5, add(5, 5));", 20},
+		{"meep identity = tale(x) { x; }; identity(5);", 5},
+		{"meep identity = tale(x) { portal x; }; identity(5);", 5},
+		{"meep double = tale(x) { x * 2; }; double(5);", 10},
+		{"meep add = tale(x, y) { x + y; }; add(5, 5);", 10},
+		{"meep add = tale(x, y) { x + y; }; add(5 + 5, add(5, 5));", 20},
 		{"tale(x) { x; }(5)", 5},
 	}
 	for _, tt := range tests {
 		testIntegerObject(t, testEval(tt.input), tt.expected)
+	}
+}
+
+func TestVerseLiteral(t *testing.T) {
+	input := `"Hello World!"`
+	evaluated := testEval(input)
+	str, ok := evaluated.(*object.String)
+	if !ok {
+		t.Fatalf("object is not String. got=%T (%+v)", evaluated, evaluated)
+	}
+	if str.Value != "Hello World!" {
+		t.Errorf("String has wrong value. got=%q", str.Value)
+	}
+}
+
+func TestVerseConcatenation(t *testing.T) {
+	input := `"Hello" + " " + "World!"`
+	evaluated := testEval(input)
+	str, ok := evaluated.(*object.String)
+	if !ok {
+		t.Fatalf("object is not String. got=%T (%+v)", evaluated, evaluated)
+	}
+	if str.Value != "Hello World!" {
+		t.Errorf("String has wrong value. got=%q", str.Value)
+	}
+}
+
+func TestBuiltinFunctions(t *testing.T) {
+	tests := []struct {
+		input    string
+		expected interface{}
+	}{
+		{`len("")`, 0},
+		{`len("four")`, 4},
+		{`len("hello world")`, 11},
+		{`len(1)`, "argument to `len` not supported, got INTEGER"},
+		{`len("one", "two")`, "wrong number of arguments. got=2, want=1"},
+		{`len([1, 2, 3])`, 3},
+		{`len([])`, 0},
+		{`collect([1, 2], 3, 4)`, []int{1, 2, 3, 4}},
+		{`collect([])`, "wrong number of arguments. got=0, want>1"},
+		{`collect(1, 2)`, "first argument to `collect` must be Chimes, got INTEGER"},
+		{`throw([1, 2, 3])`, []int{1, 2}},
+		{`throw([1])`, []int{}},
+		{`throw([])`, "cannot throw from empty Chimes"},
+		{`throw(1)`, "argument to `throw` must be Chimes, got INTEGER"},
+	}
+	for _, tt := range tests {
+		evaluated := testEval(tt.input)
+		switch expected := tt.expected.(type) {
+		case int:
+			testIntegerObject(t, evaluated, int64(expected))
+		case string:
+			errObj, ok := evaluated.(*object.Error)
+			if !ok {
+				println(tt.input)
+				t.Errorf("object is not Error. got=%T (%+v)",
+					evaluated, evaluated)
+				continue
+			}
+			if errObj.Message != expected {
+				t.Errorf("wrong error message. expected=%q, got=%q",
+					expected, errObj.Message)
+			}
+		case []int:
+			chimes, ok := evaluated.(*object.Chimes)
+			if !ok {
+				t.Errorf("object is not Chimes. got=%T (%+v)",
+					evaluated, evaluated)
+				continue
+			}
+			if len(chimes.Elements) != len(expected) {
+				t.Errorf("wrong number of elements. expected=%d, got=%d",
+					len(expected), len(chimes.Elements))
+				continue
+			}
+			for i, v := range expected {
+				testIntegerObject(t, chimes.Elements[i], int64(v))
+			}
+		}
+	}
+}
+
+func TestChimesLiterals(t *testing.T) {
+	input := "[1, 2 * 2, 3 + 3]"
+	evaluated := testEval(input)
+	result, ok := evaluated.(*object.Chimes)
+	if !ok {
+		t.Fatalf("object is not Chimes. got=%T (%+v)", evaluated, evaluated)
+	}
+	if len(result.Elements) != 3 {
+		t.Fatalf("chimes has wrong num of elements. got=%d",
+			len(result.Elements))
+	}
+	testIntegerObject(t, result.Elements[0], 1)
+	testIntegerObject(t, result.Elements[1], 4)
+	testIntegerObject(t, result.Elements[2], 6)
+}
+
+func TestIndexExpressions(t *testing.T) {
+	tests := []struct {
+		input    string
+		expected interface{}
+	}{
+		{
+			"[1, 2, 3][0]",
+			1,
+		},
+		{
+			"[1, 2, 3][1]",
+			2,
+		},
+		{
+			"[1, 2, 3][2]",
+			3,
+		},
+		{
+			"meep i = 0; [1][i];",
+			1,
+		},
+		{
+			"[1, 2, 3][1 + 1];",
+			3,
+		},
+		{
+			"meep myChimes = [1, 2, 3]; myChimes[2];",
+			3,
+		},
+		{
+			"meep myChimes = [1, 2, 3]; myChimes[0] + myChimes[1] + myChimes[2];",
+			6,
+		},
+		{
+			"meep myChimes = [1, 2, 3]; meep i = myChimes[0]; myChimes[i]",
+			2,
+		},
+		{
+			"[1, 2, 3][3]",
+			nil,
+		},
+		{
+			"[1, 2, 3][-1]",
+			nil,
+		},
+		{
+			`"hello"[0]`,
+			`"h"`,
+		},
+	}
+	for _, tt := range tests {
+		evaluated := testEval(tt.input)
+		switch expected := tt.expected.(type) {
+		case int:
+			testIntegerObject(t, evaluated, int64(expected))
+		case nil:
+			testNullObject(t, evaluated)
+		case string:
+			strObj, ok := evaluated.(*object.String)
+			if !ok {
+				t.Errorf("object is not String. got=%T (%+v)",
+					evaluated, evaluated)
+				continue
+			}
+			if strObj.Inspect() != expected {
+				t.Errorf("string has wrong value. got=%q, want=%q",
+					strObj.Inspect(), expected)
+			}
+		}
 	}
 }

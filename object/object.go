@@ -19,9 +19,13 @@ const (
 	INTEGER_OBJ      = "INTEGER"
 	BOOLEAN_OBJ      = "BOOLEAN"
 	NULL_OBJ         = "NULL"
-	RETURN_VALUE_OBJ = "RETURN_VALUE"
+	PORTAL_VALUE_OBJ = "RETURN_VALUE"
 	ERROR_OBJ        = "ERROR"
-	TALE_OBJ         = "TALE"
+	TALE_OBJ         = "TALE"         // function
+	BUILTIN_TALE_OBJ = "BUILTIN_TALE" // builtin function
+	VERSE_OBJ        = "VERSE"        // string
+	CHIMES_OBJ       = "CHIMES"       // array
+	ATLAS_OBJ        = "ATLAS"        // map
 )
 
 type Integer struct {
@@ -41,14 +45,14 @@ func (b *Boolean) Inspect() string  { return fmt.Sprintf("%t", b.Value) }
 type Null struct{}
 
 func (n *Null) Type() ObjectType { return NULL_OBJ }
-func (n *Null) Inspect() string  { return "null" }
+func (n *Null) Inspect() string  { return "nil" }
 
-type ReturnValue struct {
+type PortalValue struct {
 	Value Object
 }
 
-func (rv *ReturnValue) Type() ObjectType { return RETURN_VALUE_OBJ }
-func (rv *ReturnValue) Inspect() string  { return rv.Value.Inspect() }
+func (rv *PortalValue) Type() ObjectType { return PORTAL_VALUE_OBJ }
+func (rv *PortalValue) Inspect() string  { return rv.Value.Inspect() }
 
 type Error struct {
 	Message string
@@ -76,5 +80,40 @@ func (f *Tale) Inspect() string {
 	out.WriteString(") {\n")
 	out.WriteString(f.Body.String())
 	out.WriteString("\n}")
+	return out.String()
+}
+
+type BuiltinTaleFunction func(args ...Object) Object
+
+type BuiltinTale struct {
+	Fn BuiltinTaleFunction
+}
+
+func (bt *BuiltinTale) Type() ObjectType { return BUILTIN_TALE_OBJ }
+func (bt *BuiltinTale) Inspect() string  { return "builtin tale function" }
+
+type String struct {
+	Value string
+}
+
+func (s *String) Type() ObjectType { return VERSE_OBJ }
+func (s *String) Inspect() string  { return "\"" + s.Value + "\"" }
+
+type Chimes struct {
+	Elements []Object
+}
+
+func (a *Chimes) Type() ObjectType { return CHIMES_OBJ }
+func (a *Chimes) Inspect() string {
+	var out bytes.Buffer
+
+	elements := []string{}
+	for _, e := range a.Elements {
+		elements = append(elements, e.Inspect())
+	}
+
+	out.WriteString("[")
+	out.WriteString(strings.Join(elements, ", "))
+	out.WriteString("]")
 	return out.String()
 }

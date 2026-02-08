@@ -27,26 +27,26 @@ go run main.go
 ## Example
 
 ```
->> motif x = 5;
->> motif y = 10;
+>> meep x = 5;
+>> meep y = 10;
 >> x + y
 15
 
->> motif add = tale(a, b) { a + b; };
+>> meep add = tale(a, b) { a + b; };
 >> add(3, 7)
 10
 
->> motif factorial = tale(n) {
-     if (n < 2) {
-       return 1;
-     } else {
-       return n * factorial(n - 1);
+>> meep factorial = tale(n) {
+     fated (n < 2) {
+       portal 1;
+     } twisted {
+       portal n * factorial(n - 1);
      }
    };
 >> factorial(5)
 120
 
->> motif isEven = tale(n) { if (n == 0) { true } else { !isEven(n - 1) } };
+>> meep isEven = tale(n) { fated (n == 0) { true } twisted { !isEven(n - 1) } };
 >> isEven(4)
 true
 ```
