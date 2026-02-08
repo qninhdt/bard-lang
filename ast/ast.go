@@ -2,6 +2,7 @@ package ast
 
 import (
 	"bytes"
+	"strings"
 
 	"github.com/qninhdt/bard-lang/token"
 )
@@ -144,6 +145,18 @@ func (il *IntegerLiteral) String() string {
 	return il.Token.Literal
 }
 
+type FloatLiteral struct {
+	Token token.Token
+	Value float64
+}
+
+func (fl *FloatLiteral) expressionNode()      {}
+func (fl *FloatLiteral) TokenLiteral() string { return fl.Token.Literal }
+
+func (fl *FloatLiteral) String() string {
+	return fl.Token.Literal
+}
+
 type BooleanLiteral struct {
 	Token token.Token
 	Value bool
@@ -154,6 +167,17 @@ func (b *BooleanLiteral) TokenLiteral() string { return b.Token.Literal }
 
 func (b *BooleanLiteral) String() string {
 	return b.Token.Literal
+}
+
+type NilLiteral struct {
+	Token token.Token
+}
+
+func (nl *NilLiteral) expressionNode()      {}
+func (nl *NilLiteral) TokenLiteral() string { return nl.Token.Literal }
+
+func (nl *NilLiteral) String() string {
+	return nl.Token.Literal
 }
 
 type VerseLiteral struct {
@@ -328,3 +352,127 @@ func (ie *IndexExpression) String() string {
 
 	return out.String()
 }
+
+type AtlasLiteral struct {
+	Token token.Token // the '{' token
+	Pairs map[Expression]Expression
+}
+
+func (hl *AtlasLiteral) expressionNode()      {}
+func (hl *AtlasLiteral) TokenLiteral() string { return hl.Token.Literal }
+
+func (hl *AtlasLiteral) String() string {
+	var out bytes.Buffer
+
+	pairs := []string{}
+	for key, value := range hl.Pairs {
+		pairs = append(pairs, key.String()+":"+value.String())
+	}
+
+	out.WriteString("{")
+	out.WriteString(strings.Join(pairs, ", "))
+	out.WriteString("}")
+
+	return out.String()
+}
+
+type AssignmentExpression struct {
+	Token token.Token // the '=' token
+	Name  *Identifier
+	Value Expression
+}
+
+func (ae *AssignmentExpression) expressionNode()      {}
+func (ae *AssignmentExpression) TokenLiteral() string { return ae.Token.Literal }
+
+func (ae *AssignmentExpression) String() string {
+	var out bytes.Buffer
+
+	out.WriteString(ae.Name.String())
+	out.WriteString(" = ")
+	if ae.Value != nil {
+		out.WriteString(ae.Value.String())
+	}
+
+	return out.String()
+}
+
+// CompoundAssignmentExpression represents: x += expr, x -= expr
+type CompoundAssignmentExpression struct {
+	Token    token.Token // the '+=' or '-=' token
+	Name     *Identifier
+	Operator string // "+=" or "-="
+	Value    Expression
+}
+
+func (ca *CompoundAssignmentExpression) expressionNode()      {}
+func (ca *CompoundAssignmentExpression) TokenLiteral() string { return ca.Token.Literal }
+
+func (ca *CompoundAssignmentExpression) String() string {
+	var out bytes.Buffer
+	out.WriteString(ca.Name.String())
+	out.WriteString(" " + ca.Operator + " ")
+	if ca.Value != nil {
+		out.WriteString(ca.Value.String())
+	}
+	return out.String()
+}
+
+// JourneyExpression represents: journey (ident in iterable) { body }
+type JourneyExpression struct {
+	Token    token.Token // the 'journey' token
+	Ident    *Identifier
+	Iterable Expression
+	Body     *BlockStatement
+}
+
+func (je *JourneyExpression) expressionNode()      {}
+func (je *JourneyExpression) TokenLiteral() string { return je.Token.Literal }
+
+func (je *JourneyExpression) String() string {
+	var out bytes.Buffer
+	out.WriteString("journey (")
+	out.WriteString(je.Ident.String())
+	out.WriteString(" in ")
+	out.WriteString(je.Iterable.String())
+	out.WriteString(") ")
+	out.WriteString(je.Body.String())
+	return out.String()
+}
+
+// ChantExpression represents: chant (condition) { body }
+type ChantExpression struct {
+	Token     token.Token // the 'chant' token
+	Condition Expression
+	Body      *BlockStatement
+}
+
+func (ce *ChantExpression) expressionNode()      {}
+func (ce *ChantExpression) TokenLiteral() string { return ce.Token.Literal }
+
+func (ce *ChantExpression) String() string {
+	var out bytes.Buffer
+	out.WriteString("chant (")
+	out.WriteString(ce.Condition.String())
+	out.WriteString(") ")
+	out.WriteString(ce.Body.String())
+	return out.String()
+}
+
+// VanishStatement represents: vanish (break)
+type VanishStatement struct {
+	Token token.Token
+}
+
+func (vs *VanishStatement) statementNode()       {}
+func (vs *VanishStatement) TokenLiteral() string { return vs.Token.Literal }
+func (vs *VanishStatement) String() string       { return "vanish;" }
+
+// FlashStatement represents: flash (continue)
+type FlashStatement struct {
+	Token token.Token
+}
+
+func (fs *FlashStatement) statementNode()       {}
+func (fs *FlashStatement) TokenLiteral() string { return fs.Token.Literal }
+func (fs *FlashStatement) String() string       { return "flash;" }

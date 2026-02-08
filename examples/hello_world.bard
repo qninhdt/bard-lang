@@ -1,0 +1,3 @@
+~~ Simple Hello World program
+sing("Hello, World!");
+sing("Welcome to Bard Lang!");

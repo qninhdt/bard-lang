@@ -1,0 +1,95 @@
+~~ Loops Demo
+~~ Demonstrates journey (for), chant (while), vanish (break), flash (continue), and path()
+
+sing("=== Loops Demo ===");
+sing("");
+
+~~ Journey over an array
+sing("--- Journey over array ---");
+meep fruits = ["apple", "banana", "cherry"];
+journey (fruit in fruits) {
+    sing("Fruit:", fruit);
+}
+sing("");
+
+~~ Journey with path(end) — range from 0 to end-1
+sing("--- path(5) → 0 to 4 ---");
+journey (i in path(5)) {
+    sing("i =", i);
+}
+sing("");
+
+~~ Journey with path(start, end) — range from start to end-1
+sing("--- path(3, 7) → 3 to 6 ---");
+journey (i in path(3, 7)) {
+    sing("i =", i);
+}
+sing("");
+
+~~ Vanish (break)
+sing("--- Vanish (break) at 3 ---");
+journey (i in path(10)) {
+    fated (i == 3) {
+        vanish;
+    };
+    sing("i =", i);
+}
+sing("");
+
+~~ Flash (continue)
+sing("--- Flash (continue) skip even ---");
+journey (i in path(1, 8)) {
+    fated (i == 2) { flash; };
+    fated (i == 4) { flash; };
+    fated (i == 6) { flash; };
+    sing("i =", i);
+}
+sing("");
+
+~~ Sum with journey
+sing("--- Sum 1 to 10 ---");
+meep total = 0;
+journey (i in path(1, 11)) {
+    total = total + i;
+}
+sing("Sum:", total);
+sing("");
+
+~~ Chant (while loop)
+sing("--- Chant (while) countdown ---");
+meep count = 5;
+chant (count > 0) {
+    sing("count =", count);
+    count = count - 1;
+}
+sing("Liftoff!");
+sing("");
+
+~~ Chant with vanish
+sing("--- Chant with vanish ---");
+meep n = 0;
+chant (true) {
+    fated (n >= 5) {
+        vanish;
+    };
+    sing("n =", n);
+    n = n + 1;
+}
+sing("");
+
+~~ FizzBuzz with journey
+sing("--- FizzBuzz 1 to 15 ---");
+journey (i in path(1, 16)) {
+    meep result = "";
+    fated (i - (i / 3) * 3 == 0) {
+        result = result + "Fizz";
+    };
+    fated (i - (i / 5) * 5 == 0) {
+        result = result + "Buzz";
+    };
+    fated (len(result) == 0) {
+        sing(i);
+    } twisted {
+        sing(result);
+    };
+}

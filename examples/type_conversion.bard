@@ -1,0 +1,41 @@
+~~ Type conversion examples
+~~ Demonstrates int(), verse(), and bool() functions
+
+sing("=== Type Conversion Demo ===");
+sing("");
+
+~~ Integer conversions
+sing("--- Integer Conversions ---");
+sing("int(42) =", int(42));
+sing("int(\"123\") =", int("123"));
+sing("int(true) =", int(true));
+sing("int(false) =", int(false));
+sing("int(\"invalid\") =", int("invalid"));
+sing("");
+
+~~ Verse (string) conversions
+sing("--- Verse Conversions ---");
+sing("verse(42) =", verse(42));
+sing("verse(true) =", verse(true));
+sing("verse(false) =", verse(false));
+sing("verse(\"hello\") =", verse("hello"));
+sing("");
+
+~~ Boolean conversions
+sing("--- Boolean Conversions ---");
+sing("bool(true) =", bool(true));
+sing("bool(0) =", bool(0));
+sing("bool(1) =", bool(1));
+sing("bool(42) =", bool(42));
+sing("bool(\"\") =", bool(""));
+sing("bool(\"text\") =", bool("text"));
+sing("");
+
+~~ Practical example: user input conversion
+sing("--- Practical Example ---");
+meep numberVerse = "100";
+meep number = int(numberVerse);
+meep doubled = number * 2;
+sing("Original string:", numberVerse);
+sing("Converted to int:", number);
+sing("Doubled:", doubled);

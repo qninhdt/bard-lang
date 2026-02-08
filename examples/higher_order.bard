@@ -1,0 +1,51 @@
+~~ Higher-order functions
+~~ Functions that accept and return other functions
+
+sing("=== Higher-Order Functions Demo ===");
+sing("");
+
+~~ Function returning a function
+meep makeMultiplier = tale(factor) {
+    portal tale(x) {
+        portal x * factor;
+    };
+};
+
+meep double = makeMultiplier(2);
+meep triple = makeMultiplier(3);
+meep times10 = makeMultiplier(10);
+
+sing("double(5) =", double(5));
+sing("triple(5) =", triple(5));
+sing("times10(5) =", times10(5));
+sing("");
+
+~~ Function taking a function as argument
+meep applyTwice = tale(f, x) {
+    portal f(f(x));
+};
+
+meep addOne = tale(x) { portal x + 1; };
+meep square = tale(x) { portal x * x; };
+
+sing("applyTwice(addOne, 5) =", applyTwice(addOne, 5));
+sing("applyTwice(square, 3) =", applyTwice(square, 3));
+sing("");
+
+~~ Closure example
+meep makeCounter = tale() {
+    meep count = 0;
+    portal tale() {
+        count = count + 1;
+        portal count;
+    };
+};
+
+meep counter1 = makeCounter();
+meep counter2 = makeCounter();
+
+sing("counter1():", counter1());
+sing("counter1():", counter1());
+sing("counter1():", counter1());
+sing("counter2():", counter2());
+sing("counter2():", counter2());

@@ -1,0 +1,49 @@
+~~ === The 'in' Operator Demo ===
+sing("=== 'in' Operator Demo ===");
+
+~~ --- Substring Check ---
+sing("");
+sing("--- Substring in Verse ---");
+meep text = "Hello, Bard Lang!";
+sing("'Bard' in text:", "Bard" in text);
+sing("'Python' in text:", "Python" in text);
+sing("'Hello' in text:", "Hello" in text);
+
+~~ --- Item in Array ---
+sing("");
+sing("--- Item in Chimes ---");
+meep fruits = ["apple", "banana", "cherry"];
+sing("'banana' in fruits:", "banana" in fruits);
+sing("'grape' in fruits:", "grape" in fruits);
+
+meep numbers = [1, 2, 3, 4, 5];
+sing("3 in numbers:", 3 in numbers);
+sing("9 in numbers:", 9 in numbers);
+
+~~ --- Key in Atlas ---
+sing("");
+sing("--- Key in Atlas ---");
+meep user = {"name": "Alice", "age": 30, "role": "admin"};
+sing("'name' in user:", "name" in user);
+sing("'email' in user:", "email" in user);
+
+~~ --- Practical Use ---
+sing("");
+sing("--- Practical Examples ---");
+
+~~ Search in list
+meep allowed = ["admin", "editor", "viewer"];
+meep role = "editor";
+fated (role in allowed) {
+    sing(role, "is an allowed role");
+};
+
+~~ Filter items
+meep words = ["hello", "world", "help", "wonder"];
+meep results = [];
+journey (word in words) {
+    fated ("hel" in word) {
+        results += [word];
+    };
+}
+sing("Words containing 'hel':", results);

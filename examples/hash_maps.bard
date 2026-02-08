@@ -1,0 +1,58 @@
+~~ Hash maps (dictionaries/objects)
+~~ Demonstrates atlas (hash map) usage
+
+sing("=== Atlas (Hash Maps) Demo ===");
+sing("");
+
+~~ Create a person object
+meep person = {
+    "name": "Alice",
+    "age": 30,
+    "city": "Wonderland"
+};
+
+sing("Person object:", person);
+sing("Name:", person["name"]);
+sing("Age:", person["age"]);
+sing("City:", person["city"]);
+sing("");
+
+~~ Numbers and booleans as keys
+meep config = {
+    "debug": true,
+    "port": 8080,
+    1: "one",
+    2: "two",
+    true: "yes",
+    false: "no"
+};
+
+sing("Config:", config);
+sing("Debug mode:", config["debug"]);
+sing("Port:", config["port"]);
+sing("Key 1:", config[1]);
+sing("Key true:", config[true]);
+sing("");
+
+~~ Nested structures
+meep company = {
+    "name": "Tech Corp",
+    "employees": [
+        {"name": "Alice", "role": "Engineer"},
+        {"name": "Bob", "role": "Designer"}
+    ],
+    "address": {
+        "street": "123 Main St",
+        "city": "Tech City"
+    }
+};
+
+sing("Company:", company["name"]);
+sing("First employee:", company["employees"][0]["name"]);
+sing("Second employee role:", company["employees"][1]["role"]);
+sing("City:", company["address"]["city"]);
+sing("");
+
+~~ Using variables as keys
+meep key = "name";
+sing("Accessing with variable key:", person[key]);

@@ -1,0 +1,19 @@
+~~ Fibonacci sequence calculator
+~~ Calculates the nth Fibonacci number
+
+meep fibonacci = tale(n) {
+    fated (n < 2) {
+        portal n;
+    } twisted {
+        portal fibonacci(n - 1) + fibonacci(n - 2);
+    }
+};
+
+sing("Fibonacci sequence:");
+meep i = 0;
+meep limit = 10;
+
+chant (i < limit) {
+    sing("fibonacci(", i, ") =", fibonacci(i));
+    i = i + 1;
+}

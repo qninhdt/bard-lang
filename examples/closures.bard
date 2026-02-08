@@ -1,0 +1,50 @@
+~~ Closures and lexical scoping
+~~ Demonstrates how functions capture their environment
+
+sing("=== Closures Demo ===");
+sing("");
+
+~~ Simple closure
+meep x = 10;
+meep addX = tale(n) {
+    portal n + x;
+};
+
+sing("x =", x);
+sing("addX(5) =", addX(5));
+x = 20;
+sing("After x = 20, addX(5) =", addX(5));
+sing("");
+
+~~ Counter with private state
+meep createAccount = tale(initialBalance) {
+    meep balance = initialBalance;
+    
+    meep getBalance = tale() {
+        portal balance;
+    };
+    
+    meep deposit = tale(amount) {
+        balance = balance + amount;
+        portal balance;
+    };
+    
+    meep withdraw = tale(amount) {
+        fated (amount > balance) {
+            sing("Insufficient funds!");
+            portal balance;
+        } twisted {
+            balance = balance - amount;
+            portal balance;
+        }
+    };
+    
+    ~~ Return a hash with operations
+    portal {"get": getBalance, "deposit": deposit, "withdraw": withdraw};
+};
+
+meep myAccount = createAccount(100);
+sing("Initial balance:", myAccount["get"]());
+sing("After depositing 50:", myAccount["deposit"](50));
+sing("After withdrawing 30:", myAccount["withdraw"](30));
+sing("Trying to withdraw 200:", myAccount["withdraw"](200));

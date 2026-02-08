@@ -1,0 +1,19 @@
+~~ Factorial calculator
+~~ Demonstrates recursive function
+
+meep factorial = tale(n) {
+    fated (n < 2) {
+        portal 1;
+    } twisted {
+        portal n * factorial(n - 1);
+    }
+};
+
+sing("Factorial Calculator");
+sing("===================");
+sing("");
+sing("factorial(0) =", factorial(0));
+sing("factorial(1) =", factorial(1));
+sing("factorial(5) =", factorial(5));
+sing("factorial(10) =", factorial(10));
+sing("factorial(12) =", factorial(12));

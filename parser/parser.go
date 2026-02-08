@@ -12,24 +12,42 @@ import (
 const (
 	_ int = iota
 	LOWEST
+	LOGICAL_OR  // ||
+	LOGICAL_AND // &&
+	IN_OP       // in
 	EQUALS      // ==
 	LESSGREATER // > or <
+	BITWISE_OR  // |
+	BITWISE_XOR // ^
+	BITWISE_AND // &
+	SHIFT       // << >>
 	SUM         // +
-	PRODUCT     // *
+	PRODUCT     // * / %
 	PREFIX      // -X or !X
 	CALL        // myFunction(X)
 	INDEX       // array[index]
 )
 
 var precedences = map[token.TokenType]int{
+	token.OR:       LOGICAL_OR,
+	token.AND:      LOGICAL_AND,
+	token.IN:       IN_OP,
 	token.EQ:       EQUALS,
 	token.NOT_EQ:   EQUALS,
 	token.LT:       LESSGREATER,
 	token.GT:       LESSGREATER,
+	token.LT_EQ:    LESSGREATER,
+	token.GT_EQ:    LESSGREATER,
+	token.BIT_OR:   BITWISE_OR,
+	token.BIT_XOR:  BITWISE_XOR,
+	token.BIT_AND:  BITWISE_AND,
+	token.LSHIFT:   SHIFT,
+	token.RSHIFT:   SHIFT,
 	token.PLUS:     SUM,
 	token.MINUS:    SUM,
 	token.SLASH:    PRODUCT,
 	token.ASTERISK: PRODUCT,
+	token.PERCENT:  PRODUCT,
 	token.LPAREN:   CALL,
 	token.LBRACKET: INDEX,
 }
@@ -60,8 +78,10 @@ func New(l *lexer.Lexer) *Parser {
 	p.prefixParseFns = make(map[token.TokenType]prefixParseFn)
 	p.registerPrefixFn(token.IDENT, p.parseIdentifier)
 	p.registerPrefixFn(token.INT, p.parseIntegerLiteral)
+	p.registerPrefixFn(token.FLOAT, p.parseFloatLiteral)
 	p.registerPrefixFn(token.TRUE, p.parseBooleanLiteral)
 	p.registerPrefixFn(token.FALSE, p.parseBooleanLiteral)
+	p.registerPrefixFn(token.NIL, p.parseNilLiteral)
 	p.registerPrefixFn(token.BANG, p.parsePrefixExpression)
 	p.registerPrefixFn(token.PLUS, p.parsePrefixExpression)
 	p.registerPrefixFn(token.MINUS, p.parsePrefixExpression)
@@ -70,18 +90,32 @@ func New(l *lexer.Lexer) *Parser {
 	p.registerPrefixFn(token.TALE, p.parseTaleExpression)
 	p.registerPrefixFn(token.VERSE, p.parseVerseLiteral)
 	p.registerPrefixFn(token.LBRACKET, p.parseChimesLiteral)
+	p.registerPrefixFn(token.LBRACE, p.parseAtlasLiteral)
+	p.registerPrefixFn(token.JOURNEY, p.parseJourneyExpression)
+	p.registerPrefixFn(token.CHANT, p.parseChantExpression)
 
 	p.infixParseFns = make(map[token.TokenType]infixParseFn)
 	p.registerInfixFn(token.PLUS, p.parseInfixExpression)
 	p.registerInfixFn(token.MINUS, p.parseInfixExpression)
 	p.registerInfixFn(token.SLASH, p.parseInfixExpression)
 	p.registerInfixFn(token.ASTERISK, p.parseInfixExpression)
+	p.registerInfixFn(token.PERCENT, p.parseInfixExpression)
 	p.registerInfixFn(token.EQ, p.parseInfixExpression)
 	p.registerInfixFn(token.NOT_EQ, p.parseInfixExpression)
 	p.registerInfixFn(token.LT, p.parseInfixExpression)
 	p.registerInfixFn(token.GT, p.parseInfixExpression)
+	p.registerInfixFn(token.LT_EQ, p.parseInfixExpression)
+	p.registerInfixFn(token.GT_EQ, p.parseInfixExpression)
+	p.registerInfixFn(token.AND, p.parseInfixExpression)
+	p.registerInfixFn(token.OR, p.parseInfixExpression)
+	p.registerInfixFn(token.BIT_AND, p.parseInfixExpression)
+	p.registerInfixFn(token.BIT_OR, p.parseInfixExpression)
+	p.registerInfixFn(token.BIT_XOR, p.parseInfixExpression)
+	p.registerInfixFn(token.LSHIFT, p.parseInfixExpression)
+	p.registerInfixFn(token.RSHIFT, p.parseInfixExpression)
 	p.registerInfixFn(token.LPAREN, p.parseTaleCallExpression)
 	p.registerInfixFn(token.LBRACKET, p.parseIndexExpression)
+	p.registerInfixFn(token.IN, p.parseInfixExpression)
 
 	// Read two tokens, so curToken and peekToken are both set
 	p.nextToken()
@@ -116,6 +150,10 @@ func (p *Parser) parseStatement() ast.Statement {
 		return p.parseMeepStatement()
 	case token.PORTAL:
 		return p.parsePortalStatement()
+	case token.VANISH:
+		return p.parseVanishStatement()
+	case token.FLASH:
+		return p.parseFlashStatement()
 	default:
 		return p.parseExpressionStatement()
 	}
@@ -193,6 +231,36 @@ func (p *Parser) parseExpression(precedence int) ast.Expression {
 		return nil
 	}
 	leftExp := prefix()
+
+	// Check for assignment: identifier = expression
+	if ident, ok := leftExp.(*ast.Identifier); ok {
+		if p.peekTokenIs(token.ASSIGN) {
+			p.nextToken() // consume identifier, move to '='
+			assignToken := p.curToken
+			p.nextToken() // move to value expression
+
+			assign := &ast.AssignmentExpression{
+				Token: assignToken,
+				Name:  ident,
+				Value: p.parseExpression(LOWEST),
+			}
+			return assign
+		}
+		// Compound assignment: += -=
+		if p.peekTokenIs(token.PLUS_EQ) || p.peekTokenIs(token.MINUS_EQ) {
+			p.nextToken() // move to '+=' or '-='
+			compoundToken := p.curToken
+			p.nextToken() // move to value expression
+
+			compound := &ast.CompoundAssignmentExpression{
+				Token:    compoundToken,
+				Name:     ident,
+				Operator: compoundToken.Literal,
+				Value:    p.parseExpression(LOWEST),
+			}
+			return compound
+		}
+	}
 
 	for !p.peekTokenIs(token.SEMICOLON) && precedence < p.peekPrecedence() {
 		infix := p.infixParseFns[p.peekToken.Type]
@@ -306,7 +374,23 @@ func (p *Parser) parseIntegerLiteral() ast.Expression {
 	lit := &ast.IntegerLiteral{Token: p.curToken}
 	value, err := strconv.ParseInt(p.curToken.Literal, 0, 64)
 	if err != nil {
-		msg := fmt.Sprintf("could not parse %q as integer", p.curToken.Literal)
+		msg := fmt.Sprintf("line %d, column %d: could not parse %q as integer",
+			p.curToken.Line, p.curToken.Column, p.curToken.Literal)
+		p.errors = append(p.errors, msg)
+		return nil
+	}
+	lit.Value = value
+	return lit
+}
+
+func (p *Parser) parseFloatLiteral() ast.Expression {
+	defer untrace(trace("parseFloatLiteral"))
+
+	lit := &ast.FloatLiteral{Token: p.curToken}
+	value, err := strconv.ParseFloat(p.curToken.Literal, 64)
+	if err != nil {
+		msg := fmt.Sprintf("line %d, column %d: could not parse %q as float",
+			p.curToken.Line, p.curToken.Column, p.curToken.Literal)
 		p.errors = append(p.errors, msg)
 		return nil
 	}
@@ -329,6 +413,14 @@ func (p *Parser) parseVerseLiteral() ast.Expression {
 	return &ast.VerseLiteral{
 		Token: p.curToken,
 		Value: p.curToken.Literal,
+	}
+}
+
+func (p *Parser) parseNilLiteral() ast.Expression {
+	defer untrace(trace("parseNilLiteral"))
+
+	return &ast.NilLiteral{
+		Token: p.curToken,
 	}
 }
 
@@ -381,6 +473,37 @@ func (p *Parser) parseIndexExpression(left ast.Expression) ast.Expression {
 	return exp
 }
 
+func (p *Parser) parseAtlasLiteral() ast.Expression {
+	defer untrace(trace("parseAtlasLiteral"))
+
+	atlas := &ast.AtlasLiteral{Token: p.curToken}
+	atlas.Pairs = make(map[ast.Expression]ast.Expression)
+
+	for !p.peekTokenIs(token.RBRACE) {
+		p.nextToken()
+		key := p.parseExpression(LOWEST)
+
+		if !p.expectPeek(token.COLON) {
+			return nil
+		}
+
+		p.nextToken()
+		value := p.parseExpression(LOWEST)
+
+		atlas.Pairs[key] = value
+
+		if !p.peekTokenIs(token.RBRACE) && !p.expectPeek(token.COMMA) {
+			return nil
+		}
+	}
+
+	if !p.expectPeek(token.RBRACE) {
+		return nil
+	}
+
+	return atlas
+}
+
 func (p *Parser) parseGroupedExpression() ast.Expression {
 	defer untrace(trace("parseGroupedExpression"))
 
@@ -422,7 +545,8 @@ func (p *Parser) parseInfixExpression(left ast.Expression) ast.Expression {
 }
 
 func (p *Parser) noPrefixParseFnError(t token.TokenType) {
-	msg := fmt.Sprintf("no prefix parse function for %s found", t)
+	msg := fmt.Sprintf("line %d, column %d: unexpected token %s",
+		p.curToken.Line, p.curToken.Column, t)
 	p.errors = append(p.errors, msg)
 }
 
@@ -463,8 +587,8 @@ func (p *Parser) Errors() []string {
 }
 
 func (p *Parser) peekError(t token.TokenType) {
-	msg := fmt.Sprintf("expected next token to be %s, got %s instead",
-		t, p.peekToken.Type)
+	msg := fmt.Sprintf("line %d, column %d: expected next token to be %s, got %s instead",
+		p.peekToken.Line, p.peekToken.Column, t, p.peekToken.Type)
 	p.errors = append(p.errors, msg)
 }
 
@@ -474,4 +598,77 @@ func (p *Parser) registerPrefixFn(tokenType token.TokenType, fn prefixParseFn) {
 
 func (p *Parser) registerInfixFn(tokenType token.TokenType, fn infixParseFn) {
 	p.infixParseFns[tokenType] = fn
+}
+
+// parseJourneyExpression parses: journey (ident in iterable) { body }
+func (p *Parser) parseJourneyExpression() ast.Expression {
+	expression := &ast.JourneyExpression{Token: p.curToken}
+
+	if !p.expectPeek(token.LPAREN) {
+		return nil
+	}
+
+	if !p.expectPeek(token.IDENT) {
+		return nil
+	}
+	expression.Ident = &ast.Identifier{Token: p.curToken, Value: p.curToken.Literal}
+
+	if !p.expectPeek(token.IN) {
+		return nil
+	}
+
+	p.nextToken()
+	expression.Iterable = p.parseExpression(LOWEST)
+
+	if !p.expectPeek(token.RPAREN) {
+		return nil
+	}
+
+	if !p.expectPeek(token.LBRACE) {
+		return nil
+	}
+
+	expression.Body = p.parseBlockStatement()
+
+	return expression
+}
+
+// parseChantExpression parses: chant (condition) { body }
+func (p *Parser) parseChantExpression() ast.Expression {
+	expression := &ast.ChantExpression{Token: p.curToken}
+
+	if !p.expectPeek(token.LPAREN) {
+		return nil
+	}
+
+	p.nextToken()
+	expression.Condition = p.parseExpression(LOWEST)
+
+	if !p.expectPeek(token.RPAREN) {
+		return nil
+	}
+
+	if !p.expectPeek(token.LBRACE) {
+		return nil
+	}
+
+	expression.Body = p.parseBlockStatement()
+
+	return expression
+}
+
+func (p *Parser) parseVanishStatement() *ast.VanishStatement {
+	stmt := &ast.VanishStatement{Token: p.curToken}
+	if p.peekTokenIs(token.SEMICOLON) {
+		p.nextToken()
+	}
+	return stmt
+}
+
+func (p *Parser) parseFlashStatement() *ast.FlashStatement {
+	stmt := &ast.FlashStatement{Token: p.curToken}
+	if p.peekTokenIs(token.SEMICOLON) {
+		p.nextToken()
+	}
+	return stmt
 }

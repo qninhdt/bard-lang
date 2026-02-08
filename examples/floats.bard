@@ -1,0 +1,54 @@
+~~ === Float (Decimal Numbers) Demo ===
+sing("=== Float Demo ===");
+
+sing("");
+sing("--- Basic Floats ---");
+meep pi = 3.14159;
+meep e = 2.71828;
+sing("pi =", pi);
+sing("e =", e);
+
+sing("");
+sing("--- Arithmetic ---");
+sing("pi + e =", pi + e);
+sing("pi - e =", pi - e);
+sing("pi * 2 =", pi * 2);
+sing("10 / 3.0 =", 10 / 3.0);
+sing("10.0 % 3.0 =", 10.0 % 3.0);
+
+sing("");
+sing("--- Mixed Int/Float ---");
+meep radius = 5;
+meep area = pi * radius * radius;
+sing("Circle area (r=5):", area);
+
+meep half = 1 / 2.0;
+sing("1 / 2.0 =", half);
+
+sing("");
+sing("--- Comparisons ---");
+sing("3.14 > 3 =", 3.14 > 3);
+sing("2.5 < 3 =", 2.5 < 3);
+sing("1.0 == 1.0 =", 1.0 == 1.0);
+
+sing("");
+sing("--- Type Conversion ---");
+meep f = 3.7;
+sing("float(42) =", float(42));
+sing("int(3.7) =", int(f));
+sing("verse(3.14) =", verse(3.14));
+sing("float(\"2.5\") =", float("2.5"));
+
+sing("");
+sing("--- Compound Assignment ---");
+meep val = 1.5;
+val += 2.5;
+sing("1.5 += 2.5 =", val);
+val -= 1.0;
+sing("4.0 -= 1.0 =", val);
+
+sing("");
+sing("--- Negative Float ---");
+sing("-3.14 =", -3.14);
+meep neg = -0.5;
+sing("neg =", neg);

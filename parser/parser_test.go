@@ -538,6 +538,91 @@ func TestParsingIndexExpressions(t *testing.T) {
 	}
 }
 
+func TestParsingAtlasLiteralsStringKeys(t *testing.T) {
+	input := `{"one": 1, "two": 2, "three": 3}`
+	l := lexer.New(input)
+	p := New(l)
+	program := p.ParseProgram()
+	checkParserErrors(t, p)
+	stmt := program.Statements[0].(*ast.ExpressionStatement)
+	atlas, ok := stmt.Expression.(*ast.AtlasLiteral)
+	if !ok {
+		t.Fatalf("exp is not ast.AtlasLiteral. got=%T", stmt.Expression)
+	}
+	if len(atlas.Pairs) != 3 {
+		t.Errorf("atlas.Pairs has wrong length. got=%d", len(atlas.Pairs))
+	}
+	expected := map[string]int64{
+		"one":   1,
+		"two":   2,
+		"three": 3,
+	}
+	for key, value := range atlas.Pairs {
+		literal, ok := key.(*ast.VerseLiteral)
+		if !ok {
+			t.Errorf("key is not ast.StringLiteral. got=%T", key)
+		}
+		expectedValue := expected[literal.String()]
+		testIntegerLiteral(t, value, expectedValue)
+	}
+}
+
+func TestParsingEmptyAtlasLiteral(t *testing.T) {
+	input := "{}"
+	l := lexer.New(input)
+	p := New(l)
+	program := p.ParseProgram()
+	checkParserErrors(t, p)
+	stmt := program.Statements[0].(*ast.ExpressionStatement)
+	atlas, ok := stmt.Expression.(*ast.AtlasLiteral)
+	if !ok {
+		t.Fatalf("exp is not ast.AtlasLiteral. got=%T", stmt.Expression)
+	}
+	if len(atlas.Pairs) != 0 {
+		t.Errorf("atlas.Pairs has wrong length. got=%d", len(atlas.Pairs))
+	}
+}
+
+func TestParsingAtlasLiteralsWithExpressions(t *testing.T) {
+	input := `{"one": 0 + 1, "two": 10 - 8, "three": 15 / 5}`
+	l := lexer.New(input)
+	p := New(l)
+	program := p.ParseProgram()
+	checkParserErrors(t, p)
+	stmt := program.Statements[0].(*ast.ExpressionStatement)
+	atlas, ok := stmt.Expression.(*ast.AtlasLiteral)
+	if !ok {
+		t.Fatalf("exp is not ast.AtlasLiteral. got=%T", stmt.Expression)
+	}
+	if len(atlas.Pairs) != 3 {
+		t.Errorf("atlas.Pairs has wrong length. got=%d", len(atlas.Pairs))
+	}
+	tests := map[string]func(ast.Expression){
+		"one": func(e ast.Expression) {
+			testInfixExpression(t, e, 0, "+", 1)
+		},
+		"two": func(e ast.Expression) {
+			testInfixExpression(t, e, 10, "-", 8)
+		},
+		"three": func(e ast.Expression) {
+			testInfixExpression(t, e, 15, "/", 5)
+		},
+	}
+	for key, value := range atlas.Pairs {
+		literal, ok := key.(*ast.VerseLiteral)
+		if !ok {
+			t.Errorf("key is not ast.StringLiteral. got=%T", key)
+			continue
+		}
+		testFunc, ok := tests[literal.String()]
+		if !ok {
+			t.Errorf("No test function for key %q found", literal.String())
+			continue
+		}
+		testFunc(value)
+	}
+}
+
 func testMeepStatement(t *testing.T, s ast.Statement, name string) bool {
 	meepStmt, ok := s.(*ast.MeepStatement)
 	if !ok {

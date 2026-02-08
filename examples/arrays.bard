@@ -1,0 +1,41 @@
+~~ Working with chimes (arrays)
+~~ Demonstrates array operations and builtin functions
+
+sing("=== Chimes (Arrays) Demo ===");
+sing("");
+
+~~ Create chimes
+meep numbers = [1, 2, 3, 4, 5];
+meep names = ["Alice", "Bob", "Charlie"];
+meep mixed = [1, "hello", true, [1, 2, 3]];
+
+sing("Numbers:", numbers);
+sing("Names:", names);
+sing("Mixed:", mixed);
+sing("");
+
+~~ Array length
+sing("Length of numbers:", len(numbers));
+sing("Length of names:", len(names));
+sing("");
+
+~~ Array indexing
+sing("First number:", numbers[0]);
+sing("Last number:", numbers[4]);
+sing("Second name:", names[1]);
+sing("");
+
+~~ Array operations
+meep extended = collect(numbers, 6, 7, 8);
+sing("Extended array:", extended);
+
+meep shortened = throw(numbers);
+sing("Shortened array:", shortened);
+sing("Original unchanged:", numbers);
+sing("");
+
+~~ Nested arrays
+meep matrix = [[1, 2], [3, 4], [5, 6]];
+sing("Matrix:", matrix);
+sing("First row:", matrix[0]);
+sing("Element [1][1]:", matrix[1][1]);

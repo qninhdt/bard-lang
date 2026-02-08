@@ -1,0 +1,60 @@
+~~ === JSON Parsing Demo ===
+sing("=== JSON Parsing Demo ===");
+
+~~ --- Parse Simple Object ---
+sing("");
+sing("--- Simple Object ---");
+meep json_str = "{\"name\": \"Alice\", \"age\": 30, \"active\": true}";
+meep data = parse(json_str);
+sing("Parsed:", data);
+sing("Name:", data["name"]);
+sing("Age:", data["age"]);
+sing("Active:", data["active"]);
+
+~~ --- Parse Array ---
+sing("");
+sing("--- Array ---");
+meep arr_str = "[1, 2, 3, 4, 5]";
+meep arr = parse(arr_str);
+sing("Parsed array:", arr);
+sing("First:", arr[0]);
+sing("Length:", len(arr));
+
+~~ --- Nested Object ---
+sing("");
+sing("--- Nested Object ---");
+meep nested_str = "{\"user\": {\"name\": \"Bob\", \"scores\": [95, 87, 92]}}";
+meep nested = parse(nested_str);
+sing("User:", nested["user"]);
+sing("User name:", nested["user"]["name"]);
+sing("Scores:", nested["user"]["scores"]);
+sing("First score:", nested["user"]["scores"][0]);
+
+~~ --- Parse with Floats ---
+sing("");
+sing("--- Floats in JSON ---");
+meep float_str = "{\"pi\": 3.14159, \"e\": 2.71828}";
+meep constants = parse(float_str);
+sing("Pi:", constants["pi"]);
+sing("E:", constants["e"]);
+sing("Pi + E:", constants["pi"] + constants["e"]);
+
+~~ --- Parse Boolean & Null ---
+sing("");
+sing("--- Booleans & Null ---");
+meep bool_str = "{\"yes\": true, \"no\": false, \"empty\": null}";
+meep bools = parse(bool_str);
+sing("yes:", bools["yes"]);
+sing("no:", bools["no"]);
+sing("empty:", bools["empty"]);
+
+~~ --- Config Example ---
+sing("");
+sing("--- Config Example ---");
+meep config_str = "{\"host\": \"localhost\", \"port\": 8080, \"debug\": true}";
+meep config = parse(config_str);
+meep url = "http://" + config["host"] + ":" + verse(config["port"]);
+sing("Server URL:", url);
+fated (config["debug"]) {
+    sing("Debug mode is ON");
+};

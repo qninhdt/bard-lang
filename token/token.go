@@ -5,6 +5,8 @@ type TokenType string
 type Token struct {
 	Type    TokenType
 	Literal string
+	Line    int
+	Column  int
 }
 
 const (
@@ -15,7 +17,9 @@ const (
 	// Identifiers + literals
 	IDENT = "IDENT" // add, foobar, x, y, ...
 	INT   = "INT"   // 1343456
+	FLOAT = "FLOAT" // 3.14
 	VERSE = "VERSE"
+	NIL   = "NIL"
 
 	// Determiners
 	LPAREN    = "("
@@ -26,27 +30,45 @@ const (
 	SEMICOLON = ";"
 	LBRACKET  = "["
 	RBRACKET  = "]"
+	COLON     = ":"
 
 	// Operators
-	ASSIGN   = "="
-	PLUS     = "+"
-	MINUS    = "-"
-	ASTERISK = "*"
-	SLASH    = "/"
-	LT       = "<"
-	GT       = ">"
-	EQ       = "=="
-	NOT_EQ   = "!="
-	BANG     = "!"
+	ASSIGN    = "="
+	PLUS      = "+"
+	MINUS     = "-"
+	ASTERISK  = "*"
+	SLASH     = "/"
+	PERCENT   = "%"
+	LT        = "<"
+	GT        = ">"
+	LT_EQ     = "<="
+	GT_EQ     = ">="
+	EQ        = "=="
+	NOT_EQ    = "!="
+	BANG      = "!"
+	AND       = "&&"
+	OR        = "||"
+	BIT_AND   = "&"
+	BIT_OR    = "|"
+	BIT_XOR   = "^"
+	LSHIFT    = "<<"
+	RSHIFT    = ">>"
+	PLUS_EQ   = "+="
+	MINUS_EQ  = "-="
 
 	// Keywords
-	TALE   = "TALE"
-	MEEP   = "MEEP"
-	PORTAL = "PORTAL"
-	FATED  = "FATED"
+	TALE    = "TALE"
+	MEEP    = "MEEP"
+	PORTAL  = "PORTAL"
+	FATED   = "FATED"
 	TWISTED = "TWISTED"
-	TRUE   = "TRUE"
-	FALSE  = "FALSE"
+	TRUE    = "TRUE"
+	FALSE   = "FALSE"
+	JOURNEY = "JOURNEY"
+	CHANT   = "CHANT"
+	VANISH  = "VANISH"
+	FLASH   = "FLASH"
+	IN      = "IN"
 )
 
 var keywords = map[string]TokenType{
@@ -57,12 +79,20 @@ var keywords = map[string]TokenType{
 	"twisted": TWISTED,
 	"true":    TRUE,
 	"false":   FALSE,
-	"eq":      EQ,
-	"not_eq":  NOT_EQ,
+	"nil":     NIL,
+	"journey": JOURNEY,
+	"chant":   CHANT,
+	"vanish":  VANISH,
+	"flash":   FLASH,
+	"in":      IN,
 }
 
 func New(tokenType TokenType, ch byte) Token {
 	return Token{Type: tokenType, Literal: string(ch)}
+}
+
+func NewWithPos(tokenType TokenType, literal string, line, column int) Token {
+	return Token{Type: tokenType, Literal: literal, Line: line, Column: column}
 }
 
 func LookupIdent(ident string) TokenType {

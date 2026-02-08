@@ -1,0 +1,67 @@
+~~ Various recursive algorithms
+~~ Demonstrates different recursive patterns
+
+sing("=== Recursive Algorithms Demo ===");
+sing("");
+
+~~ 1. Sum of numbers from 1 to n
+meep sumToN = tale(n) {
+    fated (n <= 0) {
+        portal 0;
+    } twisted {
+        portal n + sumToN(n - 1);
+    }
+};
+
+sing("--- Sum from 1 to N ---");
+sing("sumToN(5) =", sumToN(5));
+sing("sumToN(10) =", sumToN(10));
+sing("");
+
+~~ 2. Power function (x^n)
+meep power = tale(x, n) {
+    fated (n == 0) {
+        portal 1;
+    } twisted {
+        portal x * power(x, n - 1);
+    }
+};
+
+sing("--- Power Function ---");
+sing("power(2, 3) =", power(2, 3));
+sing("power(5, 2) =", power(5, 2));
+sing("power(10, 0) =", power(10, 0));
+sing("");
+
+~~ 3. GCD (Greatest Common Divisor)
+meep gcd = tale(a, b) {
+    fated (b == 0) {
+        portal a;
+    } twisted {
+        portal gcd(b, a - (a / b) * b);
+    }
+};
+
+sing("--- Greatest Common Divisor ---");
+sing("gcd(48, 18) =", gcd(48, 18));
+sing("gcd(100, 35) =", gcd(100, 35));
+sing("");
+
+~~ 4. Even/Odd check (mutual recursion concept)
+meep isEven = tale(n) {
+    fated (n == 0) {
+        portal true;
+    } twisted {
+        fated (n == 1) {
+            portal false;
+        } twisted {
+            portal isEven(n - 2);
+        }
+    }
+};
+
+sing("--- Even Number Check ---");
+sing("isEven(0) =", isEven(0));
+sing("isEven(4) =", isEven(4));
+sing("isEven(7) =", isEven(7));
+sing("isEven(100) =", isEven(100));

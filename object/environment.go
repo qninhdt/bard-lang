@@ -28,3 +28,23 @@ func (e *Environment) Set(name string, val Object) Object {
 	e.store[name] = val
 	return val
 }
+
+// UpdateExisting updates an existing variable in the scope where it was defined
+// Returns true if the variable was found and updated, false otherwise
+func (e *Environment) UpdateExisting(name string, val Object) bool {
+	_, ok := e.store[name]
+	if ok {
+		e.store[name] = val
+		return true
+	}
+	if e.outer != nil {
+		return e.outer.UpdateExisting(name, val)
+	}
+	return false
+}
+
+// ExistsInCurrentScope checks if a variable exists in the current scope (not in outer scopes)
+func (e *Environment) ExistsInCurrentScope(name string) bool {
+	_, ok := e.store[name]
+	return ok
+}

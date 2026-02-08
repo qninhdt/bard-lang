@@ -1,0 +1,80 @@
+~~ Simple calculator with various operations
+~~ Demonstrates arithmetic and function usage
+
+sing("=== Calculator Demo ===");
+sing("");
+
+~~ Basic arithmetic
+meep add = tale(a, b) { portal a + b; };
+meep subtract = tale(a, b) { portal a - b; };
+meep multiply = tale(a, b) { portal a * b; };
+meep divide = tale(a, b) {
+    fated (b == 0) {
+        sing("Error: Division by zero!");
+        portal nil;
+    } twisted {
+        portal a / b;
+    }
+};
+
+sing("--- Basic Operations ---");
+meep x = 10;
+meep y = 3;
+sing("x =", x);
+sing("y =", y);
+sing("add(x, y) =", add(x, y));
+sing("subtract(x, y) =", subtract(x, y));
+sing("multiply(x, y) =", multiply(x, y));
+sing("divide(x, y) =", divide(x, y));
+sing("");
+
+~~ Advanced operations
+meep square = tale(x) { portal x * x; };
+meep cube = tale(x) { portal x * x * x; };
+meep abs = tale(x) {
+    fated (x < 0) {
+        portal -x;
+    } twisted {
+        portal x;
+    }
+};
+
+sing("--- Advanced Operations ---");
+meep num = -5;
+sing("num =", num);
+sing("square(num) =", square(num));
+sing("cube(num) =", cube(num));
+sing("abs(num) =", abs(num));
+sing("");
+
+~~ Calculate average
+meep average = tale(a, b, c) {
+    portal (a + b + c) / 3;
+};
+
+sing("--- Average ---");
+sing("average(10, 20, 30) =", average(10, 20, 30));
+sing("average(5, 10, 15) =", average(5, 10, 15));
+sing("");
+
+~~ Min/Max functions
+meep min = tale(a, b) {
+    fated (a < b) {
+        portal a;
+    } twisted {
+        portal b;
+    }
+};
+
+meep max = tale(a, b) {
+    fated (a > b) {
+        portal a;
+    } twisted {
+        portal b;
+    }
+};
+
+sing("--- Min/Max ---");
+sing("min(5, 10) =", min(5, 10));
+sing("max(5, 10) =", max(5, 10));
+sing("min(-3, -7) =", min(-3, -7));

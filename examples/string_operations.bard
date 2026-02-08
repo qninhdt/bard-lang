@@ -1,0 +1,52 @@
+~~ Verse (string) operations
+~~ Working with verses in Bard Lang
+
+sing("=== Verse (String) Operations Demo ===");
+sing("");
+
+~~ String creation
+meep greeting = "Hello";
+meep name = "Bard";
+meep message = greeting + ", " + name + "!";
+
+sing("Greeting:", greeting);
+sing("Name:", name);
+sing("Message:", message);
+sing("");
+
+~~ String length
+sing("--- String Length ---");
+sing("len(greeting) =", len(greeting));
+sing("len(message) =", len(message));
+sing("len(\"\") =", len(""));
+sing("");
+
+~~ String indexing
+sing("--- String Indexing ---");
+meep word = "hello";
+sing("word =", word);
+sing("word[0] =", word[0]);
+sing("word[1] =", word[1]);
+sing("word[4] =", word[4]);
+sing("");
+
+~~ Concatenation
+sing("--- Concatenation ---");
+meep first = "Hello";
+meep second = "World";
+meep combined = first + " " + second;
+sing("Combined:", combined);
+sing("");
+
+~~ Verse with numbers
+sing("--- Mixed Content ---");
+meep age = 25;
+meep intro = "I am " + verse(age) + " years old";
+sing(intro);
+sing("");
+
+~~ Empty strings and boolean conversion
+sing("--- Empty vs Non-empty ---");
+sing("bool(\"\") =", bool(""));
+sing("bool(\"text\") =", bool("text"));
+sing("len(\"\") =", len(""));
