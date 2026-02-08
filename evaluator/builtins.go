@@ -22,6 +22,7 @@ var builtins = map[string]*object.BuiltinTale{
 	"bool":    {Fn: boolBuiltin},
 	"path":    {Fn: pathBuiltin},
 	"parse":   {Fn: parseBuiltin},
+	"type":    {Fn: typeBuiltin},
 }
 
 func lenBuiltin(args ...object.Object) object.Object {
@@ -306,4 +307,34 @@ func jsonToObject(val interface{}) object.Object {
 	default:
 		return NIL
 	}
+}
+
+func typeBuiltin(args ...object.Object) object.Object {
+	if len(args) != 1 {
+		return newError("wrong number of arguments. got=%d, want=1", len(args))
+	}
+	var typeName string
+	switch args[0].(type) {
+	case *object.Integer:
+		typeName = "int"
+	case *object.Float:
+		typeName = "float"
+	case *object.Boolean:
+		typeName = "bool"
+	case *object.Verse:
+		typeName = "verse"
+	case *object.Chimes:
+		typeName = "chimes"
+	case *object.Atlas:
+		typeName = "atlas"
+	case *object.Tale:
+		typeName = "tale"
+	case *object.BuiltinTale:
+		typeName = "tale"
+	case *object.Nil:
+		typeName = "nil"
+	default:
+		typeName = "unknown"
+	}
+	return &object.Verse{Value: typeName}
 }

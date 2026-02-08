@@ -134,11 +134,11 @@ func TestParsingPrefixExpressions(t *testing.T) {
 		operator     string
 		integerValue interface{}
 	}{
-		{"!5;", "!", 5},
+		{"not 5;", "not", 5},
 		{"-15;", "-", 15},
 		{"+34;", "+", 34},
-		{"!true;", "!", true},
-		{"!false;", "!", false},
+		{"not true;", "not", true},
+		{"not false;", "not", false},
 	}
 	for _, tt := range prefixTests {
 		l := lexer.New(tt.input)
@@ -219,8 +219,8 @@ func TestOperatorPrecedenceParsing(t *testing.T) {
 			"((-a) * b)",
 		},
 		{
-			"!-a",
-			"(!(-a))",
+			"not (-a)",
+			"(not(-a))",
 		},
 		{
 			"+a + b",
@@ -303,8 +303,8 @@ func TestOperatorPrecedenceParsing(t *testing.T) {
 			"(-(5 + 5))",
 		},
 		{
-			"!(true == true)",
-			"(!(true == true))",
+			"not (true == true)",
+			"(not(true == true))",
 		},
 		{
 			"a + add(b * c) + d",

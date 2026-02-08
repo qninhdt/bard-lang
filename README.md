@@ -29,6 +29,9 @@ An interpreted programming language with Bard-themed syntax written in Go.
 | `break` | `vanish` | Break statement - Vanish from the loop |
 | `continue` | `flash` | Continue statement - Flash forward to the next iteration |
 | `in` | `in` | Membership operator / iterator keyword |
+| `&&` | `and` | Logical AND operator |
+| `\|\|` | `or` | Logical OR operator |
+| `!` | `not` | Logical NOT operator |
 
 ## Syntax
 
@@ -364,6 +367,29 @@ Parses a JSON string into Bard Lang objects.
   true
   ```
 
+### Type Introspection
+
+#### `type(value)`
+Returns the type name of a value as a verse (string).
+- **Parameters**: Any value
+- **Returns**: Verse with the type name
+- **Type names**: `"int"`, `"float"`, `"bool"`, `"verse"`, `"chimes"`, `"atlas"`, `"tale"`, `"nil"`
+- **Example**:
+  ```
+  >> type(42)
+  "int"
+  >> type(3.14)
+  "float"
+  >> type("hello")
+  "verse"
+  >> type(true)
+  "bool"
+  >> type([1, 2])
+  "chimes"
+  >> type(nil)
+  "nil"
+  ```
+
 ## Loops
 
 ### Journey (for-each)
@@ -506,14 +532,14 @@ When mixing integers and floats in arithmetic, the integer is automatically prom
 
 | Operator | Description | Example |
 |----------|-------------|---------|
-| `&&` | Logical AND | `true && false` → `false` |
-| `\|\|` | Logical OR | `true \|\| false` → `true` |
-| `!` | Logical NOT | `!true` → `false` |
+| `and` | Logical AND | `true and false` → `false` |
+| `or` | Logical OR | `true or false` → `true` |
+| `not` | Logical NOT | `not true` → `false` |
 
 Logical operators use truthiness — any non-nil, non-false value is truthy:
 
 ```bard
-fated (x > 0 && x < 10) {
+fated (x > 0 and x < 10) {
     sing("x is between 0 and 10");
 };
 ```
@@ -524,8 +550,7 @@ fated (x > 0 && x < 10) {
 |----------|-------------|---------|
 | `&` | Bitwise AND | `5 & 3` → `1` |
 | `\|` | Bitwise OR | `5 \| 3` → `7` |
-| `^` | Bitwise XOR | `5 ^ 3` → `6` |
-| `<<` | Left shift | `1 << 3` → `8` |
+| `^` | Bitwise XOR | `5 ^ 3` → `6` || `~` | Bitwise NOT | `~0` → `-1` || `<<` | Left shift | `1 << 3` → `8` |
 | `>>` | Right shift | `16 >> 2` → `4` |
 
 ### Compound Assignment
@@ -603,7 +628,7 @@ line 2, column 10: expected next token to be ;, got = instead
 >> factorial(5)
 120
 
->> meep isEven = tale(n) { fated (n == 0) { true } twisted { !isEven(n - 1) } };
+>> meep isEven = tale(n) { fated (n == 0) { true } twisted { not isEven(n - 1) } };
 >> isEven(4)
 true
 ```

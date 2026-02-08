@@ -215,10 +215,12 @@ func evalPrefixExpression(node *ast.PrefixExpression, env *object.Environment) o
 	}
 
 	switch node.Operator {
-	case "!":
+	case "not":
 		return evalBangOperatorExpression(right)
 	case "-":
 		return evalMinusPrefixOperatorExpression(node.Token.Line, right)
+	case "~":
+		return evalBitNotOperatorExpression(node.Token.Line, right)
 	default:
 		return newError("line %d: unknown operator: %s%s", node.Token.Line, node.Operator, right.Type())
 	}
@@ -248,6 +250,15 @@ func evalMinusPrefixOperatorExpression(line int, right object.Object) object.Obj
 	}
 }
 
+func evalBitNotOperatorExpression(line int, right object.Object) object.Object {
+	switch r := right.(type) {
+	case *object.Integer:
+		return &object.Integer{Value: ^r.Value}
+	default:
+		return newError("line %d: unknown operator: ~%s", line, right.Type())
+	}
+}
+
 func evalInfixExpression(node *ast.InfixExpression, env *object.Environment) object.Object {
 	left := Eval(node.Left, env)
 
@@ -269,10 +280,10 @@ func evalInfixExpression(node *ast.InfixExpression, env *object.Environment) obj
 	}
 
 	// Handle logical operators with short-circuit possible extension
-	if node.Operator == "&&" {
+	if node.Operator == "and" {
 		return nativeBoolToBooleanObject(isTruthy(left) && isTruthy(right))
 	}
-	if node.Operator == "||" {
+	if node.Operator == "or" {
 		return nativeBoolToBooleanObject(isTruthy(left) || isTruthy(right))
 	}
 

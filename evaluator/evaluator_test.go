@@ -107,12 +107,12 @@ func TestBangOperator(t *testing.T) {
 		input    string
 		expected bool
 	}{
-		{"!true", false},
-		{"!false", true},
-		{"!5", false},
-		{"!!true", true},
-		{"!!false", false},
-		{"!!5", true},
+		{"not true", false},
+		{"not false", true},
+		{"not 5", false},
+		{"not not true", true},
+		{"not not false", false},
+		{"not not 5", true},
 	}
 	for _, tt := range tests {
 		evaluated := testEval(tt.input)
@@ -1184,19 +1184,19 @@ func TestLogicalOperators(t *testing.T) {
 		input    string
 		expected bool
 	}{
-		{"true && true", true},
-		{"true && false", false},
-		{"false && true", false},
-		{"false && false", false},
-		{"true || true", true},
-		{"true || false", true},
-		{"false || true", true},
-		{"false || false", false},
+		{"true and true", true},
+		{"true and false", false},
+		{"false and true", false},
+		{"false and false", false},
+		{"true or true", true},
+		{"true or false", true},
+		{"false or true", true},
+		{"false or false", false},
 		// with expressions
-		{"(5 > 3) && (2 < 4)", true},
-		{"(5 > 3) && (2 > 4)", false},
-		{"(5 < 3) || (2 < 4)", true},
-		{"(5 < 3) || (2 > 4)", false},
+		{"(5 > 3) and (2 < 4)", true},
+		{"(5 > 3) and (2 > 4)", false},
+		{"(5 < 3) or (2 < 4)", true},
+		{"(5 < 3) or (2 > 4)", false},
 	}
 	for _, tt := range tests {
 		evaluated := testEval(tt.input)
@@ -1209,13 +1209,13 @@ func TestBitwiseOperators(t *testing.T) {
 		input    string
 		expected int64
 	}{
-		{"5 & 3", 1},       // 0101 & 0011 = 0001
-		{"5 | 3", 7},       // 0101 | 0011 = 0111
-		{"5 ^ 3", 6},       // 0101 ^ 0011 = 0110
-		{"1 << 3", 8},      // 1 << 3 = 8
-		{"16 >> 2", 4},     // 16 >> 2 = 4
-		{"255 & 15", 15},   // 11111111 & 00001111 = 00001111
-		{"170 | 85", 255},  // 10101010 | 01010101 = 11111111
+		{"5 & 3", 1},      // 0101 & 0011 = 0001
+		{"5 | 3", 7},      // 0101 | 0011 = 0111
+		{"5 ^ 3", 6},      // 0101 ^ 0011 = 0110
+		{"1 << 3", 8},     // 1 << 3 = 8
+		{"16 >> 2", 4},    // 16 >> 2 = 4
+		{"255 & 15", 15},  // 11111111 & 00001111 = 00001111
+		{"170 | 85", 255}, // 10101010 | 01010101 = 11111111
 	}
 	for _, tt := range tests {
 		evaluated := testEval(tt.input)
@@ -1298,5 +1298,51 @@ func TestArrayConcatenationCompoundAssign(t *testing.T) {
 	}
 	if chimesObj.Inspect() != "[1, 2, 3, 4]" {
 		t.Errorf("wrong value. got=%q, want=%q", chimesObj.Inspect(), "[1, 2, 3, 4]")
+	}
+}
+
+func TestBitwiseNotOperator(t *testing.T) {
+	tests := []struct {
+		input    string
+		expected int64
+	}{
+		{"~0", -1},
+		{"~1", -2},
+		{"~255", -256},
+		{"~(-1)", 0},
+	}
+	for _, tt := range tests {
+		evaluated := testEval(tt.input)
+		testIntegerObject(t, evaluated, tt.expected)
+	}
+}
+
+func TestTypeBuiltin(t *testing.T) {
+	tests := []struct {
+		input    string
+		expected string
+	}{
+		{`type(42)`, "int"},
+		{`type(3.14)`, "float"},
+		{`type("hello")`, "verse"},
+		{`type(true)`, "bool"},
+		{`type(false)`, "bool"},
+		{`type(nil)`, "nil"},
+		{`type([1, 2])`, "chimes"},
+		{`type({"a": 1})`, "atlas"},
+		{`type(tale(x) { x })`, "tale"},
+		{`type(len)`, "tale"},
+	}
+	for _, tt := range tests {
+		evaluated := testEval(tt.input)
+		verseObj, ok := evaluated.(*object.Verse)
+		if !ok {
+			t.Errorf("input %q: not a Verse, got=%T (%+v)", tt.input, evaluated, evaluated)
+			continue
+		}
+		if verseObj.Value != tt.expected {
+			t.Errorf("input %q: wrong value. got=%q, want=%q",
+				tt.input, verseObj.Value, tt.expected)
+		}
 	}
 }

@@ -276,13 +276,13 @@ func TestComments(t *testing.T) {
 			},
 		},
 		{
-			name:  "single tilde is not a comment",
+			name:  "single tilde is bitwise NOT",
 			input: "~",
 			expected: []struct {
 				expectedType    token.TokenType
 				expectedLiteral string
 			}{
-				{token.ILLEGAL, "~"},
+				{token.BIT_NOT, "~"},
 				{token.EOF, ""},
 			},
 		},
@@ -308,11 +308,13 @@ func TestComments(t *testing.T) {
 
 func TestNewOperatorTokens(t *testing.T) {
 	input := `5 % 3;
-true && false;
-true || false;
+true and false;
+true or false;
+not true;
 5 & 3;
 5 | 3;
 5 ^ 3;
+~5;
 1 << 3;
 16 >> 2;
 x += 1;
@@ -329,13 +331,17 @@ x -= 1;
 		{token.SEMICOLON, ";"},
 
 		{token.TRUE, "true"},
-		{token.AND, "&&"},
+		{token.AND, "and"},
 		{token.FALSE, "false"},
 		{token.SEMICOLON, ";"},
 
 		{token.TRUE, "true"},
-		{token.OR, "||"},
+		{token.OR, "or"},
 		{token.FALSE, "false"},
+		{token.SEMICOLON, ";"},
+
+		{token.NOT, "not"},
+		{token.TRUE, "true"},
 		{token.SEMICOLON, ";"},
 
 		{token.INT, "5"},
@@ -351,6 +357,10 @@ x -= 1;
 		{token.INT, "5"},
 		{token.BIT_XOR, "^"},
 		{token.INT, "3"},
+		{token.SEMICOLON, ";"},
+
+		{token.BIT_NOT, "~"},
+		{token.INT, "5"},
 		{token.SEMICOLON, ";"},
 
 		{token.INT, "1"},

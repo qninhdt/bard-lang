@@ -37,7 +37,13 @@ func (l *Lexer) NextToken() token.Token {
 	case '=':
 		tok = l.makeTwoCharToken('=', token.EQ, token.ASSIGN)
 	case '!':
-		tok = l.makeTwoCharToken('=', token.NOT_EQ, token.BANG)
+		if l.peekChar() == '=' {
+			ch := l.ch
+			l.readChar()
+			tok = token.Token{Type: token.NOT_EQ, Literal: string(ch) + string(l.ch)}
+		} else {
+			tok = token.New(token.ILLEGAL, l.ch)
+		}
 	case '<':
 		if l.peekChar() == '=' {
 			ch := l.ch
@@ -73,11 +79,13 @@ func (l *Lexer) NextToken() token.Token {
 	case '%':
 		tok = token.New(token.PERCENT, l.ch)
 	case '&':
-		tok = l.makeTwoCharToken('&', token.AND, token.BIT_AND)
+		tok = token.New(token.BIT_AND, l.ch)
 	case '|':
-		tok = l.makeTwoCharToken('|', token.OR, token.BIT_OR)
+		tok = token.New(token.BIT_OR, l.ch)
 	case '^':
 		tok = token.New(token.BIT_XOR, l.ch)
+	case '~':
+		tok = token.New(token.BIT_NOT, l.ch)
 	case '(':
 		tok = token.New(token.LPAREN, l.ch)
 	case ')':

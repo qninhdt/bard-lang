@@ -33,28 +33,26 @@ const (
 	COLON     = ":"
 
 	// Operators
-	ASSIGN    = "="
-	PLUS      = "+"
-	MINUS     = "-"
-	ASTERISK  = "*"
-	SLASH     = "/"
-	PERCENT   = "%"
-	LT        = "<"
-	GT        = ">"
-	LT_EQ     = "<="
-	GT_EQ     = ">="
-	EQ        = "=="
-	NOT_EQ    = "!="
-	BANG      = "!"
-	AND       = "&&"
-	OR        = "||"
-	BIT_AND   = "&"
-	BIT_OR    = "|"
-	BIT_XOR   = "^"
-	LSHIFT    = "<<"
-	RSHIFT    = ">>"
-	PLUS_EQ   = "+="
-	MINUS_EQ  = "-="
+	ASSIGN   = "="
+	PLUS     = "+"
+	MINUS    = "-"
+	ASTERISK = "*"
+	SLASH    = "/"
+	PERCENT  = "%"
+	LT       = "<"
+	GT       = ">"
+	LT_EQ    = "<="
+	GT_EQ    = ">="
+	EQ       = "=="
+	NOT_EQ   = "!="
+	BIT_AND  = "&"
+	BIT_OR   = "|"
+	BIT_XOR  = "^"
+	BIT_NOT  = "~"
+	LSHIFT   = "<<"
+	RSHIFT   = ">>"
+	PLUS_EQ  = "+="
+	MINUS_EQ = "-="
 
 	// Keywords
 	TALE    = "TALE"
@@ -69,6 +67,9 @@ const (
 	VANISH  = "VANISH"
 	FLASH   = "FLASH"
 	IN      = "IN"
+	AND     = "AND"
+	OR      = "OR"
+	NOT     = "NOT"
 )
 
 var keywords = map[string]TokenType{
@@ -85,6 +86,9 @@ var keywords = map[string]TokenType{
 	"vanish":  VANISH,
 	"flash":   FLASH,
 	"in":      IN,
+	"and":     AND,
+	"or":      OR,
+	"not":     NOT,
 }
 
 func New(tokenType TokenType, ch byte) Token {

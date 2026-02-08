@@ -12,8 +12,8 @@ import (
 const (
 	_ int = iota
 	LOWEST
-	LOGICAL_OR  // ||
-	LOGICAL_AND // &&
+	LOGICAL_OR  // or
+	LOGICAL_AND // and
 	IN_OP       // in
 	EQUALS      // ==
 	LESSGREATER // > or <
@@ -23,7 +23,7 @@ const (
 	SHIFT       // << >>
 	SUM         // +
 	PRODUCT     // * / %
-	PREFIX      // -X or !X
+	PREFIX      // -X or not X
 	CALL        // myFunction(X)
 	INDEX       // array[index]
 )
@@ -82,7 +82,8 @@ func New(l *lexer.Lexer) *Parser {
 	p.registerPrefixFn(token.TRUE, p.parseBooleanLiteral)
 	p.registerPrefixFn(token.FALSE, p.parseBooleanLiteral)
 	p.registerPrefixFn(token.NIL, p.parseNilLiteral)
-	p.registerPrefixFn(token.BANG, p.parsePrefixExpression)
+	p.registerPrefixFn(token.NOT, p.parsePrefixExpression)
+	p.registerPrefixFn(token.BIT_NOT, p.parsePrefixExpression)
 	p.registerPrefixFn(token.PLUS, p.parsePrefixExpression)
 	p.registerPrefixFn(token.MINUS, p.parsePrefixExpression)
 	p.registerPrefixFn(token.LPAREN, p.parseGroupedExpression)
